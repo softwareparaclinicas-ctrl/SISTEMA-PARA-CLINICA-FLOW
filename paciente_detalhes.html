@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Prontuário{% endblock %}
+
+{% block content %}
+<div class="main-content">
+  {% include "_patient_header.html" %}
+  {% include "_menu_paciente.html" %}
+
+  <div class="conteudo-paciente">
+    <h3>Informações pessoais</h3>
+
+    <div class="card p-3 shadow-sm border-0" style="max-width:520px;">
+      <div class="text-muted">Paciente</div>
+      <div class="fw-bold fs-5">{{ paciente.nome }}</div>
+      <div class="text-muted mt-2">Prontuário</div>
+      <div class="fw-semibold">#{{ paciente.id }}</div>
+    </div>
+
+    <div class="mt-3 d-flex gap-2 flex-wrap">
+      {# mantenha apenas UM editar. Ajuste o nome do parâmetro conforme sua rota usa #}
+      <a href="{{ url_for('editar_paciente', id=paciente.id) }}" class="btn btn-success">
+        ✏️ Editar
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

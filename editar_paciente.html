@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Editar Paciente{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h2 class="m-0">👤 Editar paciente</h2>
+  <a href="{{ url_for('listar_pacientes') }}" class="btn btn-outline-secondary">⬅ Voltar</a>
+</div>
+
+<div class="card p-4 shadow-sm border-0">
+  <form method="POST" class="row g-3">
+    <div class="col-12 col-md-6">
+      <label class="form-label">Nome</label>
+      <input type="text" name="nome" class="form-control" value="{{ paciente.nome }}" required>
+    </div>
+
+    <div class="col-12 col-md-3">
+      <label class="form-label">CPF</label>
+      <input type="text" name="cpf" class="form-control" value="{{ paciente.cpf or '' }}" placeholder="000.000.000-00">
+    </div>
+
+    <div class="col-12 col-md-3">
+      <label class="form-label">Telefone</label>
+      <input type="text" name="telefone" class="form-control" value="{{ paciente.telefone or '' }}">
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label">E-mail</label>
+      <input type="email" name="email" class="form-control" value="{{ paciente.email or '' }}">
+    </div>
+
+    <div class="col-12 col-md-3">
+      <label class="form-label">Data de nascimento</label>
+      <input type="date" name="data_nascimento" class="form-control"
+             value="{{ paciente.data_nascimento.strftime('%Y-%m-%d') if paciente.data_nascimento else '' }}">
+    </div>
+
+    <div class="col-12 col-md-3">
+      <label class="form-label">Sexo</label>
+      <select name="sexo" class="form-select">
+        <option value="">Selecione</option>
+        <option value="Masculino" {% if paciente.sexo == 'Masculino' %}selected{% endif %}>Masculino</option>
+        <option value="Feminino" {% if paciente.sexo == 'Feminino' %}selected{% endif %}>Feminino</option>
+      </select>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label">Profissional responsável</label>
+      <select name="profissional_id" class="form-select"
+              {% if current_user.role_norm in ['fisioterapeuta','fisio','instrutor_pilates'] %}disabled{% endif %}>
+        <option value="">(sem atribuição)</option>
+        {% for f in fisios %}
+          <option value="{{ f.id }}" {% if paciente.profissional_id == f.id %}selected{% endif %}>{{ f.nome }}</option>
+        {% endfor %}
+      </select>
+
+      {% if current_user.role_norm in ['fisioterapeuta','fisio','instrutor_pilates'] %}
+        <div class="form-text">Seu perfil não pode mudar o responsável.</div>
+      {% endif %}
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button type="submit" class="btn btn-success">Salvar</button>
+      <a href="{{ url_for('listar_pacientes') }}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

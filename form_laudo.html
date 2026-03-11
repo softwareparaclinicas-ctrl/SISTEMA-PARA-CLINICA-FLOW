@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-content">
+    {% include "_patient_header.html" %}
+
+    {% include "_menu_paciente.html" %}
+
+    <div class="conteudo-paciente">
+        <h3>Laudos</h3>
+
+        <div class="formulario-paciente">
+            <!-- Novo Laudo -->
+            <h4>Novo Laudo</h4>
+            <form method="POST" action="{{ url_for('paciente_laudos', paciente_id=paciente.id) }}">
+                <input type="hidden" name="form_tipo" value="laudo">
+
+                <label for="titulo">Título:</label>
+                <input type="text" id="titulo" name="titulo" placeholder="Digite o título do laudo" required>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px;">
+                    <label for="conteudo" style="margin:0;">Conteúdo:</label>
+                    <button type="button" class="btn btn-secondary small" id="btnModeloLaudo">Usar modelo</button>
+                </div>
+                <textarea id="conteudo" name="conteudo" required>{{ modelo_laudo or "" }}</textarea>
+
+                <button type="submit" class="btn btn-success">Salvar Laudo</button>
+            </form>
+
+            <!-- Histórico de Laudos -->
+            <h5 style="margin-top:18px;">Histórico de Laudos</h5>
+            <div class="lista-paciente">
+                {% if laudos %}
+                    {% for l in laudos %}
+                        <div class="documento-card">
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                                <div>
+                                    <strong>{{ l.titulo }}</strong><br>
+                                    <small class="text-muted">
+                                        {{ l.data.strftime("%d/%m/%Y %H:%M") if l.data else "" }}
+                                    </small>
+                                </div>
+                                <div style="display:flex; gap:8px;">
+                                    <a class="btn btn-primary small" href="{{ url_for('pdf_laudo', laudo_id=l.id) }}" target="_blank">Gerar PDF</a>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:10px; white-space:pre-wrap;">{{ l.conteudo }}</div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>Nenhum laudo registrado.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    const btn = document.getElementById("btnModeloLaudo");
+    const ta = document.getElementById("conteudo");
+    const modelo = {{ (modelo_laudo or "")|tojson }};
+    if(btn && ta){
+        btn.addEventListener("click", function(){
+            ta.value = modelo;
+            ta.focus();
+        });
+    }
+})();
+</script>
+{% endblock %}

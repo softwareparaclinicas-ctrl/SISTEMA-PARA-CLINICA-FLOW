@@ -1,0 +1,31 @@
+<h4>DECLARAÇÃO DE COMPARECIMENTO</h4>
+
+<p>
+Declaro, para os devidos fins, que o(a) paciente 
+<b>{{ paciente.nome }}</b>, 
+CPF <b>{{ paciente.cpf }}</b>, 
+compareceu a esta clínica no dia 
+<b>{{ data_hoje }}</b>, 
+no horário das <b>{{ hora_inicial }}</b> às <b>{{ hora_final }}</b>, 
+para atendimento fisioterapêutico.
+</p>
+
+<p>Sem mais,</p>
+
+<p>
+<b>{{ clinica.nome }}</b><br>
+{{ clinica.endereco }}<br>
+Telefone: {{ clinica.telefone }}<br>
+{% if clinica.cnpj %}
+CNPJ: {{ clinica.cnpj }}<br>
+{% endif %}
+</p>
+
+<p>
+<br><b>Profissional Responsável:</b> {{ profissional.nome }}  
+- CREFITO: {{ profissional.crefito }}
+</p>
+
+<p>
+Data: {{ data_hoje }}
+</p>

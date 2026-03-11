@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Minha assinatura{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <h2 class="m-0">Minha assinatura / carimbo</h2>
+    <div class="text-muted small">Use esta imagem no rodapé dos PDFs gerados por você.</div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <form method="POST" enctype="multipart/form-data" class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Enviar imagem (PNG/JPG/JPEG/WEBP)</label>
+          <input type="file" class="form-control" name="assinatura" accept="image/png,image/jpeg,image/webp">
+          <div class="form-text">
+            Dica: prefira fundo transparente (PNG) e tamanho aproximado de 900px de largura para melhor qualidade.
+          </div>
+        </div>
+
+        {% if current_user.assinatura_path %}
+        <div class="col-12">
+          <div class="mb-2"><b>Pré-visualização atual</b></div>
+          <div class="border rounded p-3 bg-light" style="max-width: 520px;">
+            <img src="{{ url_for('static', filename=current_user.assinatura_path.replace('static/','')) }}" alt="Assinatura" style="max-width:100%; height:auto;">
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="col-12 d-flex gap-2 flex-wrap">
+          <button type="submit" class="btn btn-primary">Salvar assinatura</button>
+
+          {% if current_user.assinatura_path %}
+          <button type="submit" name="acao" value="remover" class="btn btn-outline-danger"
+                  onclick="return confirm('Remover sua assinatura/carimbo?');">
+            Remover
+          </button>
+          {% endif %}
+
+          <a class="btn btn-outline-secondary" href="{{ url_for('dashboard') }}">Voltar</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

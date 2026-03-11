@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}{% endblock %} - {{ cfg.nome if cfg and cfg.nome else 'Clínica de Fisioterapia' }}</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+{% if current_user.is_authenticated %}
+  {#
+    Garante que a variável `role` exista em TODOS os templates.
+    Algumas rotas não passavam `role` para o render_template(), o que fazia o menu
+    cair no bloco `else` (menu de admin) e quebrar permissões/links.
+  #}
+  {% set role = (role if role is defined else current_user.role_norm) %}
+  <div class="app-layout">
+
+    <div class="sidebar">
+      <div class="logo">
+
+        {# ✅ LOGO (EXE OK): serve do DISCO via /uploads #}
+        {% if cfg and cfg.logo_path %}
+          {% set p = cfg.logo_path | replace('\\','/') %}
+          {# p pode ser "static/uploads/branding/arquivo.png" #}
+          {% set p = p | replace('static/uploads/','') %}
+          {% set p = p.lstrip('/') %}
+          <img src="{{ url_for('uploads', filename=p) }}" alt="Logo Clínica">
+        {% else %}
+          <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo Clínica">
+        {% endif %}
+
+        <h2>{{ cfg.nome if cfg and cfg.nome else 'Clínica de Fisioterapia' }}</h2>
+      </div>
+
+      <!-- ✅ ÁREA ROLÁVEL DO MENU -->
+      <ul class="sidebar-menu">
+        {% if role == 'fisioterapeuta' %}
+          <li><a class="menu-link" href="{{ url_for('dashboard') }}"><span>🏠</span> Início</a></li>
+          <li><a class="menu-link" href="{{ url_for('listar_pacientes') }}"><span>👥</span> Pacientes</a></li>
+          <li><a class="menu-link" href="{{ url_for('agendamentos') }}"><span>📅</span> Agendamentos</a></li>
+          <li><a class="menu-link" href="{{ url_for('atendimentos') }}"><span>🧾</span> Atendimentos</a></li>
+          <li><a class="menu-link" href="{{ url_for('minha_assinatura') }}"><span>✍️</span> Minha assinatura</a></li>
+
+        {% elif role == 'instrutor_pilates' %}
+          {# Mantém o MESMO menu do fisioterapeuta #}
+          <li><a class="menu-link" href="{{ url_for('dashboard') }}"><span>🏠</span> Início</a></li>
+          <li><a class="menu-link" href="{{ url_for('listar_pacientes') }}"><span>👥</span> Pacientes</a></li>
+          <li><a class="menu-link" href="{{ url_for('agendamentos') }}"><span>📅</span> Agendamentos</a></li>
+          <li><a class="menu-link" href="{{ url_for('atendimentos') }}"><span>🧾</span> Atendimentos</a></li>
+          <li><a class="menu-link" href="{{ url_for('minha_assinatura') }}"><span>✍️</span> Minha assinatura</a></li>
+
+        {% elif role == 'recepcionista' %}
+          <li><a class="menu-link" href="{{ url_for('inicio') }}"><span>🏠</span> Início</a></li>
+          <li><a class="menu-link" href="{{ url_for('agendamentos') }}"><span>📅</span> Agendamentos</a></li>
+          <li><a class="menu-link" href="{{ url_for('convenios') }}"><span>📄</span> Convênios</a></li>
+          <li><a class="menu-link" href="{{ url_for('lembretes_whatsapp') }}"><span>🔔</span> Lembretes WhatsApp</a></li>
+
+        {% else %}
+          <li><a class="menu-link" href="{{ url_for('inicio') }}"><span>🏠</span> Início</a></li>
+          <li><a class="menu-link" href="{{ url_for('listar_pacientes') }}"><span>👥</span> Pacientes</a></li>
+          <li><a class="menu-link" href="{{ url_for('agendamentos') }}"><span>📅</span> Agendamentos</a></li>
+          <li><a class="menu-link" href="{{ url_for('atendimentos') }}"><span>🧾</span> Atendimentos</a></li>
+          <li><a class="menu-link" href="{{ url_for('financeiro') }}"><span>💰</span> Financeiro</a></li>
+          <li><a class="menu-link" href="{{ url_for('relatorios') }}"><span>📊</span> Relatórios</a></li>
+          <li><a class="menu-link" href="{{ url_for('profissionais') }}"><span>👨‍⚕️</span> Profissionais</a></li>
+          <li><a class="menu-link" href="{{ url_for('convenios') }}"><span>📄</span> Convênios</a></li>
+          <li><a class="menu-link" href="{{ url_for('auditoria') }}"><span>🔒</span> Auditoria</a></li>
+          <li><a class="menu-link" href="{{ url_for('minha_assinatura') }}"><span>✍️</span> Minha assinatura</a></li>
+          <li><a class="menu-link" href="{{ url_for('configuracoes') }}"><span>⚙️</span> Configurações</a></li>
+          <li><a class="menu-link" href="{{ url_for('lembretes_whatsapp') }}"><span>🔔</span> Lembretes WhatsApp</a></li>
+        {% endif %}
+      </ul>
+
+      <!-- ✅ RODAPÉ FIXO (NÃO SOME) -->
+      <div class="sidebar-footer">
+        <a class="menu-link logout" href="{{ url_for('logout') }}"><span>🚪</span> Sair</a>
+      </div>
+    </div>
+
+    <div class="content">
+      {% include "_topbar.html" %}
+
+      <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2000;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              {% set cat = (category or 'info')|lower %}
+              {% if cat not in ['success','danger','warning','info','primary','secondary','light','dark'] %}
+                {% set cat = 'info' %}
+              {% endif %}
+              <div class="toast align-items-center text-bg-{{ cat }} border-0 show mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                  <div class="toast-body">{{ message }}</div>
+                  <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+{% else %}
+  <div class="login-wrapper">
+{% endif %}
+
+      {% block content %}{% endblock %}
+
+{% if current_user.is_authenticated %}
+    </div>
+  </div>
+{% else %}
+  </div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/locales-all.global.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.min.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const path = window.location.pathname;
+    document.querySelectorAll(".sidebar a.menu-link").forEach(a => {
+      try {
+        const url = new URL(a.href);
+        if (url.pathname === path) a.classList.add("active");
+      } catch (e) {}
+    });
+  });
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

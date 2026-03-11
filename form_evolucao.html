@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-content">
+    <h2>🧾 Exames - {{ paciente.nome }}</h2>
+
+    <!-- Menu Horizontal -->
+    <nav class="menu-paciente">
+        <a href="{{ url_for('paciente_evolucao', paciente_id=paciente.id) }}">Evolução</a>
+        <a href="{{ url_for('paciente_exames', paciente_id=paciente.id) }}" class="active">Exames</a>
+        <a href="#">Declarações e Atestados</a>
+        <a href="#">Laudos</a>
+        <a href="{{ url_for('paciente_detalhes', paciente_id=paciente.id) }}">Informações Pessoais</a>
+    </nav>
+
+    <!-- Formulário para adicionar exame -->
+    <div class="card form-card">
+        <h3>➕ Novo Exame</h3>
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('salvar_exame', paciente_id=paciente.id) }}">
+            <label for="tipo_exame">Tipo do Exame:</label>
+            <input type="text" id="tipo_exame" name="tipo_exame" required>
+
+            <label for="resultados">Resultados:</label>
+            <textarea id="resultados" name="resultados"></textarea>
+
+            <label for="laudo">Laudo:</label>
+            <textarea id="laudo" name="laudo"></textarea>
+
+            <label for="imagem">Imagem do Exame:</label>
+            <input type="file" id="imagem" name="imagem" accept="image/*">
+
+            <button type="submit" class="btn btn-success">Salvar Exame</button>
+        </form>
+    </div>
+
+    <!-- Lista de exames -->
+    <h3>📄 Exames Registrados</h3>
+    <div class="exames-lista">
+        {% if exames %}
+            {% for ex in exames %}
+                <div class="exame-card card">
+                    <strong>{{ ex.tipo_exame }} - {{ ex.data }}</strong><br>
+                    {% if ex.resultados %}
+                        <p><strong>Resultados:</strong> {{ ex.resultados }}</p>
+                    {% endif %}
+                    {% if ex.laudo %}
+                        <p><strong>Laudo:</strong> {{ ex.laudo }}</p>
+                    {% endif %}
+                    {% if ex.imagem %}
+                        <img src="{{ url_for('static', filename='img/exames/' + ex.imagem) }}" alt="Imagem do exame" width="200">
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Nenhum exame registrado.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Estilo rápido para cards e menu -->
+<style>
+.main-content {
+    padding: 20px;
+}
+
+.menu-paciente {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.menu-paciente a {
+    text-decoration: none;
+    color: #555;
+    padding: 8px 12px;
+    border-radius: 5px;
+    transition: background 0.2s;
+}
+
+.menu-paciente a.active, .menu-paciente a:hover {
+    background-color: #4CAF50;
+    color: white;
+}
+
+.card {
+    background: #f9f9f9;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.form-card input[type="text"],
+.form-card textarea,
+.form-card input[type="file"] {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.btn-success {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-success:hover {
+    background-color: #45a049;
+}
+</style>
+{% endblock %}

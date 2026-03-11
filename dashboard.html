@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% block title %}Início{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex align-items-center justify-content-between">
+  <div>
+    <h2 class="m-0">Agenda</h2>
+    <div class="text-muted">Selecione o dia e visualize os agendamentos no calendário.</div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a class="btn btn-success" href="{{ url_for('novo_agendamento') }}">➕ Novo agendamento</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('novo_paciente') }}">👤 Novo paciente</a>
+    {% if pode_lancar_pagamento %}
+    <a class="btn btn-warning" href="#lancarPagamento" data-bs-toggle="collapse">💳 Lançar pagamento</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 p-3 mb-3">
+  <form class="row g-2 align-items-end" method="GET" action="{{ url_for('dashboard') }}">
+    <div class="col-12 col-md-3">
+      <label class="form-label">Data</label>
+      <input type="date" class="form-control" name="data" value="{{ data_ref.isoformat() }}">
+    </div>
+
+    <div class="col-12 col-md-4">
+      <label class="form-label">Profissional</label>
+      <select class="form-select" name="profissional_id"
+        {% if current_user.role_norm in ['fisioterapeuta','fisio','instrutor_pilates'] %}disabled{% endif %}>
+        <option value="">Todos</option>
+        {% for f in fisios %}
+          <option value="{{ f.id }}" {% if profissional_id == f.id %}selected{% endif %}>{{ f.nome }}</option>
+        {% endfor %}
+      </select>
+      {% if current_user.role_norm in ['fisioterapeuta','fisio','instrutor_pilates'] %}
+        <div class="form-text">Você visualiza apenas sua agenda.</div>
+      {% endif %}
+    </div>
+
+    <div class="col-12 col-md-2">
+      <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+    </div>
+  </form>
+</div>
+
+{% if pode_lancar_pagamento %}
+<div id="lancarPagamento" class="collapse">
+  <div class="card shadow-sm border-0 p-3 mb-3">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <h5 class="m-0">Lançar pagamento (rápido)</h5>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('financeiro') }}">Abrir Financeiro</a>
+    </div>
+
+    <form method="POST" action="{{ url_for('financeiro_lancamento') }}" class="row g-2 align-items-end">
+      <input type="hidden" name="tipo" value="entrada">
+
+      <div class="col-12 col-md-3">
+        <label class="form-label">Forma de pagamento</label>
+        <select class="form-select" name="forma_pagamento">
+          <option value="">(opcional)</option>
+          <option value="pix">Pix</option>
+          <option value="cartao">Cartão</option>
+          <option value="dinheiro">Dinheiro</option>
+          <option value="transferencia">Transferência</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <label class="form-label">Paciente (opcional)</label>
+        <select class="form-select" name="paciente_id">
+          <option value="">(sem vínculo)</option>
+          {% for p in pacientes %}
+            <option value="{{ p.id }}">{{ p.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-12 col-md-2">
+        <label class="form-label">Valor (R$)</label>
+        <input class="form-control" name="valor" placeholder="Ex.: 80,00" required>
+      </div>
+
+      <div class="col-12 col-md-3">
+        <label class="form-label">Descrição</label>
+        <input class="form-control" name="descricao" placeholder="Ex.: Sessão avulsa" required>
+      </div>
+
+      <div class="col-12">
+        <button class="btn btn-success" type="submit">✅ Registrar pagamento</button>
+      </div>
+    </form>
+
+    <div class="form-text mt-2">
+      Obs.: para registrar <b>saídas</b> ou lançar entradas mais detalhadas, use a tela Financeiro.
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="mb-2 small text-muted">
+  <span class="legenda-dot dot-red"></span> Não atendido
+  <span class="ms-3 legenda-dot dot-yellow"></span> Em atendimento
+  <span class="ms-3 legenda-dot dot-green"></span> Finalizado
+</div>
+
+<div class="card shadow-sm border-0 p-3 mb-3">
+  <div id="calendar"></div>
+</div>
+
+<div class="mt-4 card shadow-sm border-0 p-3">
+  <h5 class="mb-3">Agendamentos do dia ({{ data_ref.strftime('%d/%m/%Y') }})</h5>
+
+  {% if agendamentos %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr>
+            <th>Horário</th>
+            <th>Paciente</th>
+            <th>Profissional</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in agendamentos %}
+          <tr>
+            <td class="fw-semibold">{{ a.data_consulta.strftime('%H:%M') }}</td>
+            <td>{{ a.paciente.nome }}</td>
+            <td>{{ a.profissional.nome if a.profissional else '-' }}</td>
+            <td class="text-end">
+              <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('editar_agendamento', agendamento_id=a.id) }}">Editar</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-muted">Nenhum agendamento para este dia.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+  .legenda-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
+  .dot-red { background:#dc3545; }
+  .dot-yellow { background:#ffc107; }
+  .dot-green { background:#198754; }
+
+  /* deixa o calendário com altura boa */
+  #calendar { min-height: 650px; }
+
+  .fc .fc-event-title, .fc .fc-event-time { font-weight: 600; }
+  .fc .fc-timegrid-slot { height: 2.2em; }
+  .fc .fc-toolbar-title { font-size: 1.1rem; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const calEl = document.getElementById('calendar');
+  if (!calEl) return;
+
+  const profSelect = document.querySelector('select[name="profissional_id"]');
+  const initialDate = "{{ data_ref.isoformat() }}";
+
+  function postRemarcar(id, start, end, revertCb) {
+    fetch(`{{ url_for('api_agendamento_remarcar') }}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ id, start, end })
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (!data.ok) {
+        if (revertCb) revertCb();
+        alert(data.message || 'Não foi possível atualizar.');
+      }
+    })
+    .catch(() => {
+      if (revertCb) revertCb();
+      alert('Erro ao atualizar agendamento.');
+    });
+  }
+
+  const calendar = new FullCalendar.Calendar(calEl, {
+  locale: 'pt-br',
+  buttonText: {
+    today: 'Hoje',
+    month: 'Mês',
+    week: 'Semana',
+    day: 'Dia'
+
+  },
+  allDayText: 'Horário',
+  initialView: 'timeGridWeek',
+    initialView: 'timeGridWeek',
+    initialDate: initialDate,
+    height: 'auto',
+    nowIndicator: true,
+    expandRows: true,
+    selectable: true,
+    editable: true,
+    eventResizableFromStart: true,
+
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'timeGridDay,timeGridWeek,dayGridMonth'
+    },
+
+    slotMinTime: "07:00:00",
+    slotMaxTime: "21:00:00",
+    slotDuration: "00:30:00",
+    slotLabelInterval: "01:00:00",
+
+    select: function(selectionInfo) {
+      const start = selectionInfo.startStr;
+      const end = selectionInfo.endStr;
+      window.location.href =
+        `{{ url_for('novo_agendamento') }}?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`;
+    },
+
+    eventDrop: function(info) {
+      const id = info.event.id;
+      const start = info.event.start ? info.event.start.toISOString() : null;
+      const end = info.event.end ? info.event.end.toISOString() : null;
+      postRemarcar(id, start, end, () => info.revert());
+    },
+
+    eventResize: function(info) {
+      const id = info.event.id;
+      const start = info.event.start ? info.event.start.toISOString() : null;
+      const end = info.event.end ? info.event.end.toISOString() : null;
+      postRemarcar(id, start, end, () => info.revert());
+    },
+
+    events: {
+      url: "{{ url_for('api_agendamentos') }}",
+      extraParams: function() {
+        return {
+          profissional_id: profSelect ? profSelect.value : '',
+          data: initialDate
+        };
+      }
+    },
+
+    eventClick: function(info) {
+      if (info.event.url) {
+        info.jsEvent.preventDefault();
+        window.location.href = info.event.url;
+      }
+    },
+
+    eventDidMount: function(arg) {
+      const p = arg.event.extendedProps || {};
+      const tip = [
+        arg.event.title,
+        p.profissional ? ("Prof.: " + p.profissional) : "",
+        p.status ? ("Status: " + p.status) : "",
+        p.descricao ? ("Obs.: " + p.descricao) : ""
+      ].filter(Boolean).join("\n");
+      arg.el.title = tip;
+    }
+  });
+
+  calendar.render();
+
+  if (profSelect) {
+    profSelect.addEventListener('change', () => calendar.refetchEvents());
+  }
+});
+</script>
+{% endblock %}

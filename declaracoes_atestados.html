@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-content">
+  {% include "_patient_header.html" %}
+  {% include "_menu_paciente.html" %}
+
+  <div class="conteudo-paciente">
+    <h3>Declarações, Atestados e TCLE</h3>
+
+    <div class="formulario-paciente">
+
+      <!-- ===================== DECLARAÇÃO ===================== -->
+      <div class="card-bloco" style="margin-top:18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <h4 style="margin:0;">Nova Declaração</h4>
+          <button type="button" class="btn btn-secondary small"
+                  onclick="document.getElementById('decl_conteudo').value = document.getElementById('decl_conteudo').dataset.modelo;">
+            Usar modelo
+          </button>
+        </div>
+
+        <form method="POST" action="{{ url_for('paciente_declaracoes', paciente_id=paciente.id) }}" style="margin-top:10px;">
+          <input type="hidden" name="form_tipo" value="declaracao">
+          <textarea id="decl_conteudo" name="conteudo" required style="min-height:180px;"
+                    data-modelo="{{ modelo_declaracao|e }}">{{ modelo_declaracao }}</textarea>
+
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button type="submit" class="btn btn-success">Salvar Declaração</button>
+          </div>
+        </form>
+
+        <h5 style="margin-top:16px;">Histórico de Declarações</h5>
+        <div class="lista-paciente">
+          {% if declaracoes %}
+            {% for d in declaracoes %}
+              <div class="card-item" style="padding:12px;">
+                <div style="display:flex; justify-content:space-between; gap:10px; align-items:center;">
+                  <small class="text-muted">
+                    Criado em: {{ d.data_criacao.strftime('%d/%m/%Y %H:%M') }}
+                  </small>
+
+                  <div style="display:flex; gap:8px;">
+                    <a class="btn btn-primary small" href="{{ url_for('pdf_declaracao', declaracao_id=d.id) }}" target="_blank">
+                      PDF
+                    </a>
+                    <button class="btn btn-secondary small" type="button"
+                            onclick="toggleConteudo('c_decl_{{ d.id }}')">
+                      Ver
+                    </button>
+                  </div>
+                </div>
+
+                <div style="margin-top:10px; color:#444;">
+                  {{ (d.conteudo|striptags)[:220] }}{% if (d.conteudo|striptags)|length > 220 %}...{% endif %}
+                </div>
+
+                <div id="c_decl_{{ d.id }}" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid #eee;">
+                  {{ d.conteudo | safe }}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p>Nenhuma declaração registrada.</p>
+          {% endif %}
+        </div>
+      </div>
+
+
+      <!-- ===================== ATESTADO ===================== -->
+      <div class="card-bloco" style="margin-top:18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <h4 style="margin:0;">Novo Atestado</h4>
+          <button type="button" class="btn btn-secondary small"
+                  onclick="document.getElementById('atest_conteudo').value = document.getElementById('atest_conteudo').dataset.modelo;">
+            Usar modelo
+          </button>
+        </div>
+
+        <form method="POST" action="{{ url_for('paciente_atestados', paciente_id=paciente.id) }}" style="margin-top:10px;">
+          <textarea id="atest_conteudo" name="conteudo" required style="min-height:180px;"
+                    data-modelo="{{ modelo_atestado|e }}">{{ modelo_atestado }}</textarea>
+
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button type="submit" class="btn btn-success">Salvar Atestado</button>
+          </div>
+        </form>
+
+        <h5 style="margin-top:16px;">Histórico de Atestados</h5>
+        <div class="lista-paciente">
+          {% if atestados %}
+            {% for a in atestados %}
+              <div class="card-item" style="padding:12px;">
+                <div style="display:flex; justify-content:space-between; gap:10px; align-items:center;">
+                  <small class="text-muted">
+                    Criado em: {{ a.data_criacao.strftime('%d/%m/%Y %H:%M') }}
+                  </small>
+
+                  <div style="display:flex; gap:8px;">
+                    <a class="btn btn-primary small" href="{{ url_for('pdf_atestado', atestado_id=a.id) }}" target="_blank">
+                      PDF
+                    </a>
+                    <button class="btn btn-secondary small" type="button"
+                            onclick="toggleConteudo('c_atest_{{ a.id }}')">
+                      Ver
+                    </button>
+                  </div>
+                </div>
+
+                <div style="margin-top:10px; color:#444;">
+                  {{ (a.conteudo|striptags)[:220] }}{% if (a.conteudo|striptags)|length > 220 %}...{% endif %}
+                </div>
+
+                <div id="c_atest_{{ a.id }}" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid #eee;">
+                  {{ a.conteudo | safe }}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p>Nenhum atestado registrado.</p>
+          {% endif %}
+        </div>
+      </div>
+
+
+      <!-- ===================== TCLE ===================== -->
+      <div class="card-bloco" style="margin-top:18px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <h4 style="margin:0;">Novo TCLE</h4>
+          <button type="button" class="btn btn-secondary small"
+                  onclick="document.getElementById('tcle_conteudo').value = document.getElementById('tcle_conteudo').dataset.modelo;">
+            Usar modelo
+          </button>
+        </div>
+
+        <form method="POST" action="{{ url_for('paciente_declaracoes', paciente_id=paciente.id) }}" style="margin-top:10px;">
+          <input type="hidden" name="form_tipo" value="tcle">
+          <textarea id="tcle_conteudo" name="conteudo" required style="min-height:180px;"
+                    data-modelo="{{ modelo_tcle|e }}">{{ modelo_tcle }}</textarea>
+
+          <div style="display:flex; gap:10px; margin-top:10px;">
+            <button type="submit" class="btn btn-success">Salvar TCLE</button>
+          </div>
+        </form>
+
+        <h5 style="margin-top:16px;">Histórico de TCLE</h5>
+        <div class="lista-paciente">
+          {% if tcles %}
+            {% for t in tcles %}
+              <div class="card-item" style="padding:12px;">
+                <div style="display:flex; justify-content:space-between; gap:10px; align-items:center;">
+                  <small class="text-muted">
+                    Criado em: {{ (t.criado_em or t.data_criacao).strftime('%d/%m/%Y %H:%M') }}
+                  </small>
+
+                  <div style="display:flex; gap:8px;">
+                    <a class="btn btn-primary small" href="{{ url_for('pdf_tcle', tcle_id=t.id) }}" target="_blank">
+                      PDF
+                    </a>
+                    <button class="btn btn-secondary small" type="button"
+                            onclick="toggleConteudo('c_tcle_{{ t.id }}')">
+                      Ver
+                    </button>
+                  </div>
+                </div>
+
+                <div style="margin-top:10px; color:#444;">
+                  {{ (t.conteudo|striptags)[:220] }}{% if (t.conteudo|striptags)|length > 220 %}...{% endif %}
+                </div>
+
+                <div id="c_tcle_{{ t.id }}" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid #eee;">
+                  {{ t.conteudo | safe }}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p>Nenhum TCLE registrado.</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleConteudo(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+  }
+</script>
+{% endblock %}

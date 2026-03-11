@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Convênios{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1>🧾 Convênios</h1>
+  <p class="muted">MVP para cadastro de convênios e guias/autorização por paciente (controle de sessões e status: Pendente / Enviado / Pago / Glosa).</p>
+
+  <div class="panel" style="margin-top:14px;">
+    <h2>Cadastrar convênio</h2>
+    <form method="POST" action="{{ url_for('convenios_novo') }}" class="form-grid">
+      <div>
+        <label>Nome</label>
+        <input name="nome" placeholder="Ex.: Unimed" required>
+      </div>
+      <div class="full">
+        <label>Regras (opcional)</label>
+        <input name="regras" placeholder="Ex.: Necessita guia / prazo de envio / valores...">
+      </div>
+      <div class="full">
+        <button class="btn" type="submit">💾 Salvar convênio</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h2>Convênios cadastrados</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Nome</th><th>Regras</th></tr></thead>
+        <tbody>
+          {% for c in convenios %}
+          <tr><td>{{ c.nome }}</td><td>{{ c.regras or '-' }}</td></tr>
+          {% else %}
+          <tr><td colspan="2" class="muted">Nenhum convênio cadastrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h2>Guia / Autorização</h2>
+    <p class="muted">Recepção pode cadastrar guia e anexos (MVP: cadastro da guia). Admin controla faturamento/lote na evolução futura.</p>
+
+    <form method="POST" action="{{ url_for('convenios_autorizacao') }}" class="form-grid">
+      <div>
+        <label>Convênio</label>
+        <select name="convenio_id" required>
+          <option value="">Selecione...</option>
+          {% for c in convenios %}
+            <option value="{{ c.id }}">{{ c.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Paciente</label>
+        <select name="paciente_id" required>
+          <option value="">Selecione...</option>
+          {% for p in pacientes %}
+            <option value="{{ p.id }}">{{ p.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Nº guia (opcional)</label>
+        <input name="numero_guia" placeholder="Ex.: 123456">
+      </div>
+      <div>
+        <label>Validade (opcional)</label>
+        <input type="date" name="validade">
+      </div>
+      <div>
+        <label>Sessões autorizadas (opcional)</label>
+        <input name="sessoes_autorizadas" placeholder="Ex.: 10">
+      </div>
+      <div>
+        <label>Status</label>
+        <select name="status">
+          <option>Pendente</option>
+          <option>Enviado</option>
+          <option>Pago</option>
+          <option>Glosa</option>
+        </select>
+      </div>
+      <div class="full">
+        <button class="btn" type="submit">💾 Salvar guia</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel" style="margin-top:14px;">
+    <h2>Últimas guias</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Convênio</th>
+            <th>Paciente</th>
+            <th>Nº guia</th>
+            <th>Validade</th>
+            <th>Sessões</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in autorizacoes %}
+            <tr>
+              <td>{{ a.criado_em.strftime('%d/%m/%Y') if a.criado_em else '' }}</td>
+              <td>{{ a.convenio_id }}</td>
+              <td>{{ a.paciente_id }}</td>
+              <td>{{ a.numero_guia or '-' }}</td>
+              <td>{{ a.validade.strftime('%d/%m/%Y') if a.validade else '-' }}</td>
+              <td>{{ a.sessoes_realizadas or 0 }}/{{ a.sessoes_autorizadas or '-' }}</td>
+              <td>{{ a.status }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="7" class="muted">Nenhuma guia cadastrada.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top:8px;">Obs.: no MVP mostramos IDs de convênio/paciente. Próximo passo: exibir nomes via relacionamento/lookup.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

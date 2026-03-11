@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Modelos de Documentos{% endblock %}
+
+{% block content %}
+<main class="main-content">
+    <h1 class="page-title">📄 {{ 'Novo Modelo' if modo == 'novo' else 'Editar Modelo' }}</h1>
+
+    <div class="card shadow-sm border-0 p-4">
+        <p class="text-muted mb-3">
+            Use placeholders: <code>{paciente_nome}</code>, <code>{data_hoje}</code>, <code>{cid_txt}</code>,
+            <code>{profissional_nome}</code>, <code>{profissional_registro}</code>, <code>{clinica_nome}</code>.
+        </p>
+
+        <form method="POST">
+            <div class="form-grid">
+                <div>
+                    <label>Nome do Modelo</label>
+                    <input type="text" name="nome" value="{{ modelo.nome if modelo else '' }}" required>
+                </div>
+                <div>
+                    <label>Tipo</label>
+                    <select name="tipo" required>
+                        {% set t = (modelo.tipo if modelo else '') %}
+                        {% for opt in ['declaracao','atestado','laudo','termo_lgpd','plano_tratamento','outro'] %}
+                            <option value="{{ opt }}" {% if t == opt %}selected{% endif %}>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>Título do Documento</label>
+                    <input type="text" name="titulo" value="{{ modelo.titulo if modelo else '' }}" required>
+                </div>
+                <div>
+                    <label>Status</label>
+                    <select name="ativo">
+                        {% set a = (modelo.ativo if modelo else True) %}
+                        <option value="1" {% if a %}selected{% endif %}>Ativo</option>
+                        <option value="0" {% if not a %}selected{% endif %}>Inativo</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top:14px">
+                <label>Corpo do Documento</label>
+                <textarea name="corpo" rows="14" style="width:100%; border-radius:12px; padding:12px; border:1px solid #d9e2ea;">{{ modelo.corpo if modelo else '' }}</textarea>
+                <div class="text-muted" style="font-size:12px; margin-top:6px">
+                    Dica: se você não colocar <code>{profissional_nome}</code> no corpo, o sistema adiciona a assinatura automaticamente no final.
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button class="btn btn-primary" type="submit">
+                    💾 Salvar
+                </button>
+                <a class="btn btn-outline-secondary" href="{{ url_for('configuracoes') }}">Voltar</a>
+            </div>
+        </form>
+    </div>
+</main>
+{% endblock %}

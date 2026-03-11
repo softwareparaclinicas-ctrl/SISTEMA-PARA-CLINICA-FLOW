@@ -1,0 +1,25 @@
+GERAR O EXECUTÁVEL (Windows)
+===========================
+
+1) Recomendado: use Python 3.11+ instalado no Windows.
+2) Abra o Prompt de Comando na pasta do projeto.
+
+A) Instale dependências:
+    pip install -r requirements.txt
+    pip install pyinstaller
+
+B) Limpe builds antigos (se existirem):
+    rmdir /s /q build
+    rmdir /s /q dist
+
+C) Gere o .exe (sem console) usando o spec pronto:
+    pyinstaller iniciar_sistema.spec
+
+Resultado:
+- dist\iniciar_sistema\iniciar_sistema.exe
+
+Dica:
+- O sistema abre em: http://127.0.0.1:5000/login
+- Se quiser trocar porta/host:
+    set CLINICA_PORT=5001
+    set CLINICA_HOST=127.0.0.1

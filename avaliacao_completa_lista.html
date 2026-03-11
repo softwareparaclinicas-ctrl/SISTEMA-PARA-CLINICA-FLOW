@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 class="mb-4">📑 Avaliações Anteriores de {{ paciente.nome }}</h2>
+
+<div class="card p-4 shadow">
+    {% if avaliacoes %}
+        <ul>
+            {% for avaliacao in avaliacoes %}
+                <li>
+                    <a href="{{ url_for('avaliacao_detalhe', avaliacao_id=avaliacao.id) }}">
+                        <strong>{{ avaliacao.data.strftime('%d/%m/%Y') }}</strong> - 
+                        {{ avaliacao.diagnostico[:50] ~ ("..." if avaliacao.diagnostico|length > 50 else "") }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">Nenhuma avaliação registrada para este paciente.</p>
+    {% endif %}
+</div>
+
+<a href="{{ url_for('paciente_detalhes', paciente_id=paciente.id) }}" 
+   class="btn btn-secondary mt-3">⬅ Voltar</a>
+{% endblock %}

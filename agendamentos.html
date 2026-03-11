@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Agendamentos{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h2 class="m-0">📅 Agenda do dia</h2>
+    <div class="text-muted">{{ data_ref.strftime('%d/%m/%Y') }}</div>
+  </div>
+  <a class="btn btn-success" href="{{ url_for('novo_agendamento') }}">➕ Novo agendamento</a>
+</div>
+
+<div class="card shadow-sm border-0 p-3 mb-3">
+  <form class="row g-2 align-items-end" method="GET" action="{{ url_for('agendamentos') }}">
+    <div class="col-12 col-md-3">
+      <label class="form-label">Data</label>
+      <input type="date" class="form-control" name="data" value="{{ data_ref.isoformat() }}">
+    </div>
+
+    <div class="col-12 col-md-4">
+      <label class="form-label">Profissional</label>
+      <select class="form-select" name="profissional_id"
+              {% if current_user.role_norm in ['fisioterapeuta','fisio','instrutor_pilates'] %}disabled{% endif %}>
+        <option value="">Todos</option>
+        {% for f in fisios %}
+          <option value="{{ f.id }}" {% if profissional_id == f.id %}selected{% endif %}>{{ f.nome }}</option>
+        {% endfor %}
+      </select>
+
+      {% if current_user.role_norm in ['fisioterapeuta','fisio','instrutor_pilates'] %}
+        <div class="form-text">Você visualiza apenas sua agenda.</div>
+      {% endif %}
+    </div>
+
+    <div class="col-12 col-md-2">
+      <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+    </div>
+  </form>
+</div>
+
+<div class="card shadow-sm border-0 p-3">
+  {% if agendamentos %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th style="width:110px;">Horário</th>
+            <th>Paciente</th>
+            <th style="width:220px;">Profissional</th>
+            <th style="width:260px;"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in agendamentos %}
+          {% set agora = now() %}
+          {% set dif = (a.data_consulta - agora).total_seconds() %}
+          {% set pode_lembrete = dif >= (23*3600 + 50*60) and dif <= (24*3600 + 10*60) %}
+
+          <tr>
+            <td class="fw-semibold">{{ a.data_consulta.strftime('%H:%M') }}</td>
+            <td>{{ a.paciente.nome }}</td>
+            <td>{{ a.profissional.nome if a.profissional else '-' }}</td>
+
+            <td class="text-end">
+              <div class="d-inline-flex gap-2">
+                {% if pode_lembrete and a.link_whatsapp_lembrete %}
+                  <a class="btn btn-success btn-sm"
+                     href="{{ a.link_whatsapp_lembrete }}"
+                     target="_blank">
+                    📲 Enviar lembrete
+                  </a>
+                {% endif %}
+
+                <a class="btn btn-outline-secondary btn-sm"
+                   href="{{ url_for('editar_agendamento', agendamento_id=a.id) }}">
+                  Editar
+                </a>
+              </div>
+
+              {% if pode_lembrete and not a.link_whatsapp_lembrete %}
+                <div class="text-muted small mt-1">Telefone inválido</div>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-muted">Nenhum agendamento encontrado para os filtros selecionados.</div>
+  {% endif %}
+</div>
+
+{% endblock %}

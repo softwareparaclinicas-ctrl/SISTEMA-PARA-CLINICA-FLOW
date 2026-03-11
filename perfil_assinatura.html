@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Meu Carimbo/Assinatura{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3 class="mb-0">Meu Carimbo/Assinatura</h3>
+    <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Voltar</a>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <p class="text-muted mb-3">
+        Faça o upload do seu carimbo/assinatura. Ele pode ser incluído <b>opcionalmente</b> em todos os documentos gerados.
+        Formatos aceitos: PNG, JPG, JPEG, WEBP.
+      </p>
+
+      {% if current_user.assinatura_path %}
+        <div class="mb-3">
+          <label class="form-label">Prévia atual</label><br>
+          <img src="{{ url_for('static', filename=current_user.assinatura_path.replace('static/','')) }}" alt="assinatura" style="max-height:120px; border:1px solid #ddd; padding:8px; border-radius:8px;">
+        </div>
+      {% endif %}
+
+      <form method="POST" enctype="multipart/form-data" class="row g-3">
+        <input type="hidden" name="acao" value="upload">
+        <div class="col-12 col-md-6">
+          <label class="form-label">Arquivo</label>
+          <input type="file" class="form-control" name="assinatura_user" accept=".png,.jpg,.jpeg,.webp" required>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button type="submit" class="btn btn-success">Salvar</button>
+          {% if current_user.assinatura_path %}
+            <button type="submit" name="remover_assinatura_user" value="1" class="btn btn-outline-danger">Remover</button>
+          {% endif %}
+        </div>
+      </form>
+
+      <hr>
+      <div class="alert alert-info mb-0">
+        <b>Dica:</b> para um visual profissional, use imagem com fundo transparente (PNG) e boa resolução.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

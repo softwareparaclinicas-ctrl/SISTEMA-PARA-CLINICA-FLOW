@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>➕ Nova Evolução - {{ paciente.nome }}</h2>
+
+<form method="post">
+    <textarea name="descricao" rows="6" class="form-control" placeholder="Digite a evolução do paciente..."></textarea>
+    <br>
+    <button type="submit" class="btn btn-success">Salvar</button>
+    <a href="{{ url_for('paciente_evolucao', paciente_id=paciente.id) }}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}

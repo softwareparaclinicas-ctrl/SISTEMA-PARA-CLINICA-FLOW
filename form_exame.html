@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Exames - {{ paciente.nome }}{% endblock %}
+
+{% block content %}
+<div class="main-content">
+  {% include "_patient_header.html" %}
+
+  {% include "_menu_paciente.html" %}
+
+  <div class="conteudo-paciente">
+    <h3>Exames</h3>
+
+<!-- Novo Exame -->
+  <div class="card mb-4">
+    <div class="card-header">➕ Novo Exame</div>
+    <div class="card-body">
+      <form method="POST" enctype="multipart/form-data" action="{{ url_for('salvar_exame', paciente_id=paciente.id) }}">
+        <div class="mb-3">
+          <label for="tipo_exame" class="form-label fw-bold">Tipo do Exame</label>
+          <input type="text" id="tipo_exame" name="tipo_exame" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="resultados" class="form-label fw-bold">Resultados</label>
+          <textarea id="resultados" name="resultados" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="laudo" class="form-label fw-bold">Laudo</label>
+          <textarea id="laudo" name="laudo" class="form-control"></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label for="imagem" class="form-label fw-bold">Imagem do Exame</label>
+          <input type="file" id="imagem" name="imagem" class="form-control" accept="image/*">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar Exame</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Exames Registrados -->
+  <div class="card">
+    <div class="card-header">📄 Exames Registrados</div>
+    <div class="card-body">
+      {% if exames %}
+        {% for ex in exames %}
+          <div class="card mb-3">
+            <div class="card-body">
+              <strong>{{ ex.tipo_exame }} - {{ ex.data_criacao.strftime('%d/%m/%Y %H:%M') }}</strong><br>
+              {% if ex.resultados %}
+                <p><strong>Resultados:</strong> {{ ex.resultados }}</p>
+              {% endif %}
+              {% if ex.laudo %}
+                <p><strong>Laudo:</strong> {{ ex.laudo }}</p>
+              {% endif %}
+              {% if ex.imagem %}
+                <img src="{{ url_for('static', filename='img/exames/' + ex.imagem) }}" 
+                     alt="Imagem do exame" class="img-fluid rounded mt-2" style="max-width: 300px;">
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>Nenhum exame registrado.</p>
+      {% endif %}
+    </div>
+  </div>
+  </div>
+</div>
+{% endblock %}

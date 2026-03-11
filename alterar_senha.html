@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Alterar Senha{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>Alterar Senha</h2>
+    <form method="POST">
+        <label>Senha atual:</label>
+        <input type="password" name="senha_atual" required>
+
+        <label>Nova senha:</label>
+        <input type="password" name="nova_senha" required>
+
+        <label>Confirmar nova senha:</label>
+        <input type="password" name="confirmar" required>
+
+        <button class="btn" type="submit">Salvar</button>
+    </form>
+</div>
+
+<style>
+.form-container {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    width: 400px;
+    margin: 30px auto;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+
+form input {
+    width: 100%;
+    margin-bottom: 15px;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+</style>
+{% endblock %}

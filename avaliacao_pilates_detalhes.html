@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Avaliação Pilates{% endblock %}
+
+{% block content %}
+<div class="main-content">
+  {% include "_patient_header.html" %}
+  {% include "_menu_paciente.html" %}
+
+  <div class="conteudo-paciente">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <h2 class="m-0">🧘 Avaliação Pilates</h2>
+        <div class="text-muted">{{ paciente.nome }} • {{ avaliacao.data.strftime('%d/%m/%Y') }}</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('avaliacao_pilates_pdf', avaliacao_id=avaliacao.id) }}" class="btn btn-primary" target="_blank">PDF</a>
+        <a href="{{ url_for('paciente_avaliacao_pilates', paciente_id=paciente.id) }}" class="btn btn-outline-secondary">⬅ Voltar</a>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">📌 Dados gerais</div>
+      <div class="card-body">
+        <p><strong>Objetivo:</strong> {{ avaliacao.objetivo or '-' }}</p>
+        <p><strong>Nível:</strong> {{ avaliacao.nivel or '-' }}</p>
+        <p><strong>Queixa principal:</strong><br>{{ (avaliacao.queixa_principal or '-')|replace('\n','<br>')|safe }}</p>
+        <p><strong>Histórico / Anamnese:</strong><br>{{ (avaliacao.historico or '-')|replace('\n','<br>')|safe }}</p>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">🩺 Avaliação</div>
+      <div class="card-body">
+        <p><strong>Postura:</strong><br>{{ (avaliacao.postura or '-')|replace('\n','<br>')|safe }}</p>
+        <p><strong>Respiração:</strong><br>{{ (avaliacao.respiracao or '-')|replace('\n','<br>')|safe }}</p>
+        <p><strong>Mobilidade:</strong><br>{{ (avaliacao.mobilidade or '-')|replace('\n','<br>')|safe }}</p>
+        <p><strong>Flexibilidade:</strong><br>{{ (avaliacao.flexibilidade or '-')|replace('\n','<br>')|safe }}</p>
+        <p><strong>Estabilidade do centro:</strong><br>{{ (avaliacao.estabilidade_centro or '-')|replace('\n','<br>')|safe }}</p>
+        <p><strong>Controle motor:</strong><br>{{ (avaliacao.controle_motor or '-')|replace('\n','<br>')|safe }}</p>
+        <p><strong>Testes funcionais:</strong><br>{{ (avaliacao.testes_funcionais or '-')|replace('\n','<br>')|safe }}</p>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header">📝 Conduta</div>
+      <div class="card-body">
+        <p><strong>Plano:</strong><br>{{ (avaliacao.plano or '-')|replace('\n','<br>')|safe }}</p>
+        <p><strong>Observações:</strong><br>{{ (avaliacao.observacoes or '-')|replace('\n','<br>')|safe }}</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

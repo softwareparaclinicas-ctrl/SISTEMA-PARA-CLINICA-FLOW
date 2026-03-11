@@ -1,0 +1,13 @@
+{
+  "license": {
+    "activation_key": "JR-FSZU9Q-XN3NZQ",
+    "customer": "",
+    "expires_at": "2026-03-21T11:35:07.105444Z",
+    "issued_at": "2026-02-19T11:35:15.962200Z",
+    "machine_hash": "7d1fa6b87be0b721c2e5600fb0c6d43de1996f87ae6de4b47cac6775d8e29ae8",
+    "plan": "mensal",
+    "signature": "Q4B9hD7FwZ9nXEitp7RNQQ1WVnRoDvBfPJnk9Mf0EEHXbH7xgneU6p3OcrPktbrktvQUQTLIQWfgrKcSwl7NBw=="
+  },
+  "last_check_utc": "2026-02-19T00:00:00+00:00",
+  "server_url": "http://127.0.0.1:9010"
+}

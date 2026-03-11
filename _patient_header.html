@@ -1,0 +1,20 @@
+{# _patient_header.html #}
+{% set p = paciente if paciente is defined else (avaliacao.paciente if avaliacao is defined else None) %}
+
+{% if p %}
+<div class="patient-header">
+  <div class="breadcrumbs">
+    <a href="{{ url_for('dashboard') }}">Início</a>
+    <span class="sep">›</span>
+    <a href="{{ url_for('listar_pacientes') }}">Pacientes</a>
+    <span class="sep">›</span>
+    <span class="current">{{ p.nome }}</span>
+  </div>
+
+  <div class="patient-hero compact">
+    <div class="patient-title">
+      <h2>🗂️ Prontuário - {{ p.nome }}</h2>
+    </div>
+  </div>
+</div>
+{% endif %}

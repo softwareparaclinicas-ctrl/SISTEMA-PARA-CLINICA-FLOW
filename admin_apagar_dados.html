@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Apagar dados do sistema{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width:500px; margin-top:40px;">
+  <h2 style="color:#b30000;">⚠️ Apagar dados do sistema</h2>
+
+  <p>
+    Esta ação irá <strong>apagar TODOS os dados do sistema</strong>.
+    <br><br>
+    <strong>Essa ação é irreversível.</strong>
+  </p>
+
+  <form method="POST">
+    <label>Digite <strong>APAGAR</strong> para confirmar:</label>
+    <input
+      type="text"
+      name="confirmacao"
+      class="form-control"
+      required
+      autofocus
+    >
+
+    <button class="btn btn-danger" style="margin-top:15px; width:100%;">
+      Apagar tudo
+    </button>
+  </form>
+</div>
+{% endblock %}

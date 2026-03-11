@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-content">
+    {% include "_patient_header.html" %}
+
+    <!-- Inclui o menu horizontal -->
+    {% include "_menu_paciente.html" %}
+
+    <!-- Avaliações anteriores (padrão visual igual às outras abas) -->
+    <div class="card mb-4">
+        <div class="card-header">📚 Avaliações Registradas</div>
+        <div class="card-body">
+            {% if avaliacoes %}
+                {% for av in avaliacoes %}
+                    <div class="card mb-2">
+                        <div class="card-body" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <div>
+                                <strong>{{ av.data.strftime('%d/%m/%Y') }}</strong>
+                            </div>
+                            <div style="display:flex; gap:10px;">
+  <a href="{{ url_for('avaliacao_detalhe', avaliacao_id=av.id) }}" class="btn btn-secondary">Abrir</a>
+  <a href="{{ url_for('avaliacao_pdf', avaliacao_id=av.id) }}" class="btn btn-primary" target="_blank">PDF</a>
+</div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>Nenhuma avaliação registrada.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Formulário de Avaliação -->
+    <form method="POST" action="{{ url_for('paciente_avaliacao', paciente_id=paciente.id) }}" class="formulario-paciente">
+
+        <!-- Dados do Paciente -->
+        <div class="card mb-4">
+            <div class="card-header">📌 Dados do Paciente</div>
+            <div class="card-body">
+                <p><strong>Nome:</strong> {{ paciente.nome }}</p>
+                <p><strong>Data de Nascimento:</strong> {{ paciente.data_nascimento }}</p>
+                <p><strong>Telefone:</strong> {{ paciente.telefone }}</p>
+            </div>
+        </div>
+
+        <!-- Sinais Vitais -->
+        <div class="card mb-4">
+            <div class="card-header">❤️ Sinais Vitais</div>
+            <div class="card-body">
+                <!-- 1 campo por linha (melhor para uso clínico) -->
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-bold">PA</label>
+                        <input type="text" name="pa" class="form-control mb-3">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">FC</label>
+                        <input type="text" name="fc" class="form-control mb-3">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">SpO₂</label>
+                        <input type="text" name="spo2" class="form-control mb-3">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Histórico -->
+        <div class="card mb-4">
+            <div class="card-header">📖 Histórico</div>
+            <div class="card-body">
+                <label class="mt-2 fw-bold">Apresentação</label>
+                <textarea class="form-control mb-4" name="apresentacao"></textarea>
+
+                <label class="mt-2 fw-bold">História da Doença Atual (HDA)</label>
+                <textarea class="form-control mb-4" name="hda"></textarea>
+
+                <label class="mt-2 fw-bold">História Pregressa (HPP)</label>
+                <textarea class="form-control mb-4" name="hpp"></textarea>
+
+                <label class="mt-2 fw-bold">Queixa Principal (QP)</label>
+                <textarea class="form-control mb-4" name="cp"></textarea>
+
+                <label class="mt-2 fw-bold">Medicamentos / Exames</label>
+                <textarea class="form-control mb-4" name="medicamentos_exames"></textarea>
+
+                <label class="mt-2 fw-bold">Tratamentos Prévios</label>
+                <textarea class="form-control mb-4" name="tratamentos_previos"></textarea>
+            </div>
+        </div>
+
+        <!-- Exame Físico -->
+        <div class="card mb-4">
+            <div class="card-header">🩺 Exame Físico</div>
+            <div class="card-body">
+                <label class="fw-bold mt-2">Postura</label>
+                <textarea class="form-control mb-4" name="postura"></textarea>
+
+                <label class="fw-bold mt-2">Edema</label>
+                <textarea class="form-control mb-4" name="edema"></textarea>
+
+                <label class="fw-bold mt-2">Marcha</label>
+                <textarea class="form-control mb-4" name="marcha"></textarea>
+
+                <label class="fw-bold mt-2">Simetria Muscular</label>
+                <textarea class="form-control mb-4" name="simetria"></textarea>
+
+                <label class="fw-bold mt-2">Palpação</label>
+                <textarea class="form-control mb-4" name="palpacao"></textarea>
+
+                <label class="fw-bold mt-2">Tônus</label>
+                <textarea class="form-control mb-4" name="tonus"></textarea>
+
+                <label class="fw-bold mt-2">Crepitação</label>
+                <textarea class="form-control mb-4" name="crepitacao"></textarea>
+            </div>
+        </div>
+
+        <!-- Força Muscular -->
+        <div class="card mb-4">
+            <div class="card-header">💪 Força Muscular</div>
+            <div class="card-body">
+                <!-- Campos alinhados ao backend (1 por linha) -->
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Membros Superiores (MMSS)</label>
+                        <input type="text" name="forca_mmss" class="form-control mb-3">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Membros Inferiores (MMII)</label>
+                        <input type="text" name="forca_mmii" class="form-control mb-3">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Tronco</label>
+                        <input type="text" name="forca_tronco" class="form-control mb-3">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Outros</label>
+                        <input type="text" name="forca_outros" class="form-control mb-3">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADM -->
+        <div class="card mb-4">
+            <div class="card-header">📏 Amplitude de Movimento (ADM)</div>
+            <div class="card-body">
+                <table class="table table-bordered" id="adm-table">
+                    <thead>
+                        <tr>
+                            <th>Articulação</th>
+                            <th>Movimento</th>
+                            <th>Direito</th>
+                            <th>Esquerdo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select name="adm[0][articulacao]" class="form-control">
+                                    <option value="">Selecione...</option>
+                                    <option value="ombro">Ombro</option>
+                                    <option value="cotovelo">Cotovelo</option>
+                                    <option value="punho">Punho</option>
+                                    <option value="quadril">Quadril</option>
+                                    <option value="joelho">Joelho</option>
+                                    <option value="tornozelo">Tornozelo</option>
+                                    <option value="coluna">Coluna</option>
+                                </select>
+                            </td>
+                            <td><input type="text" name="adm[0][movimento]" class="form-control"></td>
+                            <td><input type="text" name="adm[0][dir]" class="form-control"></td>
+                            <td><input type="text" name="adm[0][esq]" class="form-control"></td>
+                            <td><button type="button" class="btn btn-danger btn-sm remove-row">Remover</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button type="button" class="btn btn-success" id="add-row">+ Adicionar</button>
+            </div>
+        </div>
+
+        <!-- Testes Especiais -->
+        <div class="card mb-4">
+            <div class="card-header">🧪 Testes Especiais</div>
+            <div class="card-body">
+                <label class="fw-bold mt-2">Descrição dos Testes</label>
+                <textarea class="form-control mb-4" name="testes_especiais"></textarea>
+
+                <label class="fw-bold mt-2">Resultados</label>
+                <textarea class="form-control mb-4" name="resultados_testes"></textarea>
+            </div>
+        </div>
+
+        <!-- Diagnóstico e Plano -->
+        <div class="card mb-4">
+            <div class="card-header">📌 Diagnóstico e Plano</div>
+            <div class="card-body">
+                <label class="fw-bold mt-2">Diagnóstico Fisioterapêutico</label>
+                <textarea class="form-control mb-4" name="diagnostico" rows="3"></textarea>
+
+                <label class="fw-bold mt-2">Plano de Tratamento</label>
+                <textarea class="form-control mb-4" name="plano_tratamento" rows="3"></textarea>
+
+                <label class="fw-bold mt-2">Observações</label>
+                <textarea class="form-control mb-4" name="observacoes" rows="3"></textarea>
+            </div>
+        </div>
+
+        <!-- Botão -->
+        <button type="submit" class="btn btn-primary">Salvar Avaliação</button>
+    </form>
+</div>
+
+<!-- Script para adicionar/remover linhas de ADM -->
+<script>
+    let rowCount = 1;
+
+    document.getElementById('add-row').addEventListener('click', function () {
+        const table = document.getElementById('adm-table').getElementsByTagName('tbody')[0];
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td>
+                <select name="adm[${rowCount}][articulacao]" class="form-control">
+                    <option value="">Selecione...</option>
+                    <option value="ombro">Ombro</option>
+                    <option value="cotovelo">Cotovelo</option>
+                    <option value="punho">Punho</option>
+                    <option value="quadril">Quadril</option>
+                    <option value="joelho">Joelho</option>
+                    <option value="tornozelo">Tornozelo</option>
+                    <option value="coluna">Coluna</option>
+                </select>
+            </td>
+            <td><input type="text" name="adm[${rowCount}][movimento]" class="form-control"></td>
+            <td><input type="text" name="adm[${rowCount}][dir]" class="form-control"></td>
+            <td><input type="text" name="adm[${rowCount}][esq]" class="form-control"></td>
+            <td><button type="button" class="btn btn-danger btn-sm remove-row">Remover</button></td>
+        `;
+        table.appendChild(newRow);
+        rowCount++;
+    });
+
+    document.getElementById('adm-table').addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-row')) {
+            e.target.closest('tr').remove();
+        }
+    });
+</script>
+{% endblock %}

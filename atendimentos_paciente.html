@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h2 class="m-0">👤 Evoluções do paciente</h2>
+    <div class="text-muted"><b>Paciente:</b> {{ paciente.nome }}</div>
+  </div>
+  <a href="{{ url_for('atendimentos') }}" class="btn btn-outline-secondary">⬅ Voltar</a>
+</div>
+
+<div class="card p-4 shadow-sm border-0 mb-3">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <h5 class="m-0">📌 Atendimentos e evoluções</h5>
+    <span class="text-muted small">Selecione e baixe em PDF (A4)</span>
+  </div>
+
+  {% if atendimentos_paciente %}
+    <form method="POST" action="{{ url_for('atendimentos_pdf_selecao', paciente_id=paciente.id) }}">
+      <div class="table-responsive">
+        <table class="table align-middle table-hover">
+          <thead>
+            <tr class="text-muted small">
+              <th style="width:32px;"></th>
+              <th>Início</th>
+              <th>Fim</th>
+              <th>Status</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in atendimentos_paciente %}
+              <tr>
+                <td>
+                  {% if a.status == 'finalizado' %}
+                    <input class="form-check-input" type="checkbox" name="atendimentos_ids" value="{{ a.id }}" checked>
+                  {% else %}
+                    <input class="form-check-input" type="checkbox" disabled>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if a.data_inicio %}
+                    {{ a.data_inicio.strftime('%d/%m/%Y %H:%M') }}<br>
+                    <span class="text-muted small">{{ a.data_inicio|time_ago }}</span>
+                  {% else %}-{% endif %}
+                </td>
+                <td>
+                  {% if a.data_fim %}
+                    {{ a.data_fim.strftime('%d/%m/%Y %H:%M') }}<br>
+                    <span class="text-muted small">{{ a.data_fim|time_ago }}</span>
+                  {% else %}-{% endif %}
+                </td>
+                <td>
+                  {% if a.status == 'finalizado' %}
+                    <span class="badge bg-success">Finalizado</span>
+                  {% else %}
+                    <span class="badge bg-warning text-dark">Em andamento</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-primary" href="{{ url_for('atendimento_detalhe', atendimento_id=a.id) }}">Abrir</a>
+                  <a class="btn btn-sm btn-outline-danger" href="{{ url_for('atendimento_pdf', atendimento_id=a.id) }}">PDF</a>
+                </td>
+              </tr>
+
+              {% set evol = (a.evolucao_text or '').strip() %}
+              {% if evol %}
+              <tr>
+                <td colspan="5" class="bg-light">
+                  <div class="small text-muted mb-1">📝 Evolução</div>
+                  <div style="white-space: pre-wrap;">{{ evol }}</div>
+                </td>
+              </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-flex align-items-center justify-content-between mt-2 flex-wrap gap-2">
+        <button class="btn btn-danger" type="submit">⬇️ Baixar PDF selecionado</button>
+      </div>
+    </form>
+  {% else %}
+    <p class="text-muted mb-0">Nenhuma evolução encontrada para este paciente.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

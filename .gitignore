@@ -1,0 +1,15 @@
+.venv/
+venv/
+.buildenv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+.env.*
+instance/
+backups/
+dist/
+build/
+output/
+*.log

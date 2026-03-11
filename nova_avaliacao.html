@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Nova Avaliação - {{ paciente.nome }}</h2>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <div class="row">
+            <div class="col-md-4">{{ form.pa.label }} {{ form.pa(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.fc.label }} {{ form.fc(class="form-control") }}</div>
+            <div class="col-md-4">{{ form.spo2.label }} {{ form.spo2(class="form-control") }}</div>
+        </div>
+
+        <hr>
+
+        {% for field in [form.apresentacao, form.hda, form.hpp, form.cp,
+                         form.medicamentos_exames, form.tratamentos_previos,
+                         form.postura, form.edema, form.marcha, form.simetria,
+                         form.palpacao, form.tonus, form.crepitacao,
+                         form.forca_mmss, form.forca_mmii, form.forca_tronco, form.forca_outros,
+                         form.testes_especiais, form.resultados_testes,
+                         form.diagnostico, form.plano_tratamento, form.observacoes] %}
+            <div class="form-group mt-2">
+                {{ field.label }} 
+                {{ field(class="form-control", rows="3") }}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-success mt-3">{{ form.submit.label }}</button>
+        <a href="{{ url_for('detalhes_paciente', paciente_id=paciente.id) }}" class="btn btn-secondary mt-3">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Avaliação Pilates{% endblock %}
+
+{% block content %}
+<div class="main-content">
+  {% include "_patient_header.html" %}
+  {% include "_menu_paciente.html" %}
+
+  <div class="conteudo-paciente">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <h2 class="m-0">🧘 Avaliação Pilates</h2>
+        <div class="text-muted">{{ paciente.nome }}</div>
+      </div>
+      <a href="{{ url_for('paciente_detalhes', paciente_id=paciente.id) }}" class="btn btn-outline-secondary">⬅ Voltar</a>
+    </div>
+
+    <!-- Avaliações anteriores (mesmo padrão visual da avaliação fisioterapêutica) -->
+    <div class="card mb-4">
+      <div class="card-header">📚 Avaliações Registradas</div>
+      <div class="card-body">
+        {% if avaliacoes %}
+          {% for av in avaliacoes %}
+            <div class="card mb-2">
+              <div class="card-body" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;">
+                <div>
+                  <strong>{{ av.data.strftime('%d/%m/%Y') }}</strong>
+                </div>
+                <div style="display:flex; gap:10px;">
+                  <a href="{{ url_for('avaliacao_pilates_detalhe', avaliacao_id=av.id) }}" class="btn btn-secondary">Abrir</a>
+                  <a href="{{ url_for('avaliacao_pilates_pdf', avaliacao_id=av.id) }}" class="btn btn-primary" target="_blank">PDF</a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p>Nenhuma avaliação registrada.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Formulário -->
+    <div class="card p-4 shadow-sm border-0 mb-3">
+      <form method="POST" action="{{ url_for('paciente_avaliacao_pilates', paciente_id=paciente.id) }}" class="row g-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label">Objetivo</label>
+          <input type="text" name="objetivo" class="form-control" placeholder="Ex.: fortalecimento, dor lombar, postura...">
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">Nível</label>
+          <select name="nivel" class="form-select">
+            <option value="">Selecione</option>
+            <option value="Iniciante">Iniciante</option>
+            <option value="Intermediário">Intermediário</option>
+            <option value="Avançado">Avançado</option>
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Queixa principal</label>
+          <textarea name="queixa_principal" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Histórico / Anamnese</label>
+          <textarea name="historico" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">Postura (observações)</label>
+          <textarea name="postura" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">Respiração</label>
+          <textarea name="respiracao" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">Mobilidade</label>
+          <textarea name="mobilidade" class="form-control" rows="3" placeholder="Coluna / quadril / ombro..."></textarea>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">Flexibilidade</label>
+          <textarea name="flexibilidade" class="form-control" rows="3" placeholder="Posteriores, peitoral, quadríceps..."></textarea>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">Estabilidade do centro (Powerhouse)</label>
+          <textarea name="estabilidade_centro" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <label class="form-label">Controle motor</label>
+          <textarea name="controle_motor" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Testes funcionais</label>
+          <textarea name="testes_funcionais" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Plano de aula / Conduta (Pilates)</label>
+          <textarea name="plano" class="form-control" rows="4" placeholder="Exercícios, progressão, orientações..."></textarea>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label">Observações</label>
+          <textarea name="observacoes" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">💾 Salvar</button>
+          <a href="{{ url_for('paciente_detalhes', paciente_id=paciente.id) }}" class="btn btn-outline-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+<!-- _menu_paciente.html (menu único do paciente) -->
+<nav class="tabs-paciente menu-paciente" aria-label="Abas do paciente">
+
+  {% set pid = (paciente.id if paciente is defined else avaliacao.paciente.id) %}
+  {% set role = current_user.role_norm %}
+
+  {# ============================= #}
+  {#        AVALIAÇÃO             #}
+  {# ============================= #}
+
+  {% if role == 'instrutor_pilates' %}
+      <a href="{{ url_for('paciente_avaliacao_pilates', paciente_id=pid) }}"
+         class="{% if request.endpoint == 'paciente_avaliacao_pilates' %}active{% endif %}">
+         Avaliação Pilates
+      </a>
+  {% else %}
+      <a href="{{ url_for('paciente_avaliacao', paciente_id=pid) }}"
+         class="{% if request.endpoint == 'paciente_avaliacao' %}active{% endif %}">
+         Avaliação
+      </a>
+  {% endif %}
+
+  {# ============================= #}
+  {#           EXAMES             #}
+  {# ============================= #}
+
+  <a href="{{ url_for('paciente_exames', paciente_id=pid) }}"
+     class="{% if request.endpoint == 'paciente_exames' %}active{% endif %}">
+     Exames
+  </a>
+
+  {# ============================= #}
+  {#   DECLARAÇÕES / ATESTADOS    #}
+  {# ============================= #}
+
+  <a href="{{ url_for('paciente_declaracoes', paciente_id=pid) }}"
+     class="{% if request.endpoint == 'paciente_declaracoes' %}active{% endif %}">
+     Declarações, Atestados e TCLE
+  </a>
+
+  {# ============================= #}
+  {#           LAUDOS             #}
+  {# ============================= #}
+
+  <a href="{{ url_for('paciente_laudos', paciente_id=pid) }}"
+     class="{% if request.endpoint == 'paciente_laudos' %}active{% endif %}">
+     Laudos
+  </a>
+
+  {# ============================= #}
+  {#    INFORMAÇÕES PESSOAIS      #}
+  {# ============================= #}
+
+  <a href="{{ url_for('paciente_detalhes', paciente_id=pid) }}"
+     class="{% if request.endpoint == 'paciente_detalhes' %}active{% endif %}">
+     Informações Pessoais
+  </a>
+
+</nav>

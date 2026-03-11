@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Lembretes WhatsApp{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+  <div>
+    <h2 class="m-0">🔔 Lembretes WhatsApp</h2>
+    <div class="text-muted">
+      Agendamentos a ~24h
+      (janela: {{ janela_ini.strftime('%d/%m %H:%M') }}
+      → {{ janela_fim.strftime('%d/%m %H:%M') }}).
+    </div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('agendamentos') }}">
+    📅 Ver agendamentos
+  </a>
+</div>
+
+<div class="card shadow-sm border-0 p-3">
+  {% if itens %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead class="text-muted small">
+          <tr>
+            <th>Paciente</th>
+            <th>Telefone</th>
+            <th>Data</th>
+            <th>Hora</th>
+            <th class="text-end">Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for it in itens %}
+          <tr>
+            <td>{{ it.paciente_nome }}</td>
+            <td>{{ it.paciente_tel or '-' }}</td>
+            <td>{{ it.data_fmt }}</td>
+            <td>{{ it.hora_fmt }}</td>
+            <td class="text-end">
+              {% if it.wa %}
+                <a class="btn btn-success btn-sm"
+                   href="{{ it.wa }}"
+                   target="_blank">
+                  📲 Enviar WhatsApp
+                </a>
+              {% else %}
+                <button class="btn btn-outline-secondary btn-sm" disabled>
+                  Telefone inválido
+                </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-muted">
+      Nenhum atendimento encontrado para envio de lembrete agora.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

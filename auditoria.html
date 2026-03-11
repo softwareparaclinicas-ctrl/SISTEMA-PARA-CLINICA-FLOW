@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Auditoria{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1>🔒 Auditoria</h1>
+  <p class="muted">Log de ações críticas (quem fez o quê). Apenas o administrador tem acesso.</p>
+
+  <div class="panel" style="margin-top: 14px;">
+    <h2>Filtros</h2>
+    <form method="GET" action="{{ url_for('auditoria') }}" class="form-grid">
+      <div>
+        <label>Usuário (contém)</label>
+        <input name="usuario" value="{{ q_user or '' }}" placeholder="Ex.: admin@clinica.com">
+      </div>
+      <div>
+        <label>Módulo (contém)</label>
+        <input name="modulo" value="{{ q_mod or '' }}" placeholder="Ex.: documentos / financeiro">
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <button class="btn" type="submit">🔎 Filtrar</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel" style="margin-top: 14px;">
+    <h2>Últimas ações</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Usuário</th>
+            <th>Módulo</th>
+            <th>Ação</th>
+            <th>Detalhe</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in logs %}
+          <tr>
+            <td>{{ l.criado_em.strftime('%d/%m/%Y %H:%M') if l.criado_em else '' }}</td>
+            <td>{{ l.usuario or '-' }}</td>
+            <td>{{ l.modulo }}</td>
+            <td>{{ l.acao }}</td>
+            <td>{{ l.detalhe or '' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted">Nenhum log encontrado.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

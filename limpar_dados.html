@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Limpar Dados{% endblock %}
+{% block content %}
+<div class="container" style="max-width:720px;margin:24px auto;">
+  <div class="card" style="padding:18px;">
+    <h2 style="margin-top:0;">Limpar dados do sistema</h2>
+    <p class="muted">
+      Esta ação apaga os dados gerados (agendamentos, atendimentos, evoluções, avaliações, financeiro, auditoria etc.)
+      e <b>mantém usuários e configurações</b>.
+    </p>
+
+    <div class="alert" style="padding:12px;border-radius:10px;background:#fff3cd;">
+      <b>Atenção:</b> essa ação é irreversível. Faça um backup antes.
+    </div>
+
+    <form method="POST" class="form" style="margin-top:14px;">
+      <label for="senha_admin">Senha do administrador</label>
+      <input type="password" id="senha_admin" name="senha_admin" required>
+
+      <label for="confirmar">Digite <b>APAGAR</b> para confirmar</label>
+      <input type="text" id="confirmar" name="confirmar" placeholder="APAGAR" required>
+
+      <button type="submit" class="btn-primary" style="background:#c0392b;">Apagar dados</button>
+      <a href="{{ url_for('configuracoes') }}" class="btn-link" style="display:block;margin-top:12px;text-align:center;">Voltar</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: clinica
+      MYSQL_USER: clinica
+      MYSQL_PASSWORD: clinica123
+      MYSQL_ROOT_PASSWORD: root
+      TZ: America/Sao_Paulo
+    command:
+      [
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci",
+        "--default-time-zone=America/Sao_Paulo"
+      ]
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env.docker
+    environment:
+      IN_DOCKER: "1"
+      APP_TIMEZONE: America/Sao_Paulo
+      TZ: America/Sao_Paulo
+      REQUIRE_MYSQL: "1"   # <--- trava
+    ports:
+      - "5000:5000"
+    command: ["python", "run.py"]
+
+volumes:
+  mysql_data:

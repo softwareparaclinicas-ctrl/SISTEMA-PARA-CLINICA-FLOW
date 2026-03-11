@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Usuários{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>👤 Usuários</h2>
+  <a href="{{ url_for('novo_usuario') }}" class="btn btn-primary mb-3">+ Novo Usuário</a>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>Função</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in usuarios %}
+      <tr>
+        <td>{{ u.nome }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.role }}</td>
+        <td>
+          <a href="{{ url_for('editar_usuario', user_id=u.id) }}" class="btn btn-sm btn-warning">Editar</a>
+          <a href="{{ url_for('excluir_usuario', user_id=u.id) }}" class="btn btn-sm btn-danger"
+             onclick="return confirm('Tem certeza que deseja excluir?')">Excluir</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+    

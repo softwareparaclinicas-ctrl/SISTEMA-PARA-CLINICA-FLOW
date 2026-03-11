@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Configurações da Clínica{% endblock %}
+
+{% block content %}
+<main class="main-content">
+  <h1 class="page-title"><i class="fas fa-cog"></i> Configurações da Clínica</h1>
+
+  <!-- Usuários -->
+  <div class="card shadow-sm border-0 p-4 mb-4">
+    <h5 class="mb-2">👥 Usuários e Permissões</h5>
+    <p class="text-muted mb-3">
+      Gerencie os usuários do sistema, definindo permissões como administrador,
+      recepcionista ou fisioterapeuta.
+    </p>
+
+    <a href="{{ url_for('listar_usuarios') }}"
+       class="btn btn-lg btn-primary d-inline-flex align-items-center gap-2 shadow-sm px-4">
+       🔐 Gerenciar Usuários
+    </a>
+  </div>
+
+  <!-- Personalização / PDF (Logo e Assinatura) -->
+  <div class="card shadow-sm border-0 p-4 mb-4">
+    <h5 class="mb-2">🏥 Personalização da Clínica</h5>
+    <p class="text-muted mb-3">
+      Envie a <b>logo</b> e a <b>assinatura</b> para aparecerem automaticamente nos PDFs de Declarações e Atestados.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="acao" value="branding">
+
+      <div class="form-grid">
+        <div>
+          <label>Nome da Clínica</label>
+          <input type="text" name="clinica_nome" value="{{ cfg.nome or '' }}">
+        </div>
+        <div>
+          <label>Telefone</label>
+          <input type="text" name="clinica_telefone" value="{{ cfg.telefone or '' }}">
+        </div>
+        <div>
+          <label>E-mail</label>
+          <input type="email" name="clinica_email" value="{{ cfg.email or '' }}">
+        </div>
+        <div>
+          <label>Endereço</label>
+          <input type="text" name="clinica_endereco" value="{{ cfg.endereco or '' }}">
+        </div>
+      </div>
+
+      <hr style="margin:16px 0; opacity:.2">
+
+      <div class="form-grid">
+        <div>
+          <label>Logo da Clínica (PNG/JPG)</label>
+          <input type="file" name="logo" accept=".png,.jpg,.jpeg,.webp">
+          {% if cfg.logo_path %}
+            <div style="margin-top:10px">
+              <div class="text-muted" style="font-size:12px">Logo atual:</div>
+              <img src="{{ clinica_logo_url }}" alt="Logo" style="max-height:70px; background:#fff; border:1px solid #e6edf2; border-radius:10px; padding:8px;">
+              <div style="margin-top:8px">
+                <label style="font-size:13px">
+                  <input type="checkbox" name="remover_logo" value="1"> Remover logo
+                </label>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div>
+          <label>Assinatura (PNG/JPG)</label>
+          <input type="file" name="assinatura" accept=".png,.jpg,.jpeg,.webp">
+          {% if cfg.assinatura_path %}
+            <div style="margin-top:10px">
+              <div class="text-muted" style="font-size:12px">Assinatura atual:</div>
+              <img src="{{ clinica_assinatura_url }}" alt="Assinatura" style="max-height:70px; background:#fff; border:1px solid #e6edf2; border-radius:10px; padding:8px;">
+              <div style="margin-top:8px">
+                <label style="font-size:13px">
+                  <input type="checkbox" name="remover_assinatura" value="1"> Remover assinatura
+                </label>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <button class="btn btn-primary" type="submit" style="margin-top:14px;">
+        💾 Salvar Personalização
+      </button>
+    </form>
+  </div>
+
+  <!-- Pacientes -->
+  <div class="card shadow-sm border-0 p-4 mb-4">
+    <h5 class="mb-2">👥 Configurações de Pacientes</h5>
+    <p class="text-muted mb-3">
+      Defina quais campos serão obrigatórios no cadastro/edição de pacientes.
+    </p>
+
+    <form method="POST">
+      <input type="hidden" name="acao" value="pacientes">
+
+      <div class="d-flex flex-column gap-2">
+        <label class="d-flex align-items-center gap-2">
+          <input type="checkbox" name="paciente_email_obrigatorio" value="1"
+                 {% if cfg.paciente_email_obrigatorio %}checked{% endif %}>
+          E-mail obrigatório
+        </label>
+
+        <label class="d-flex align-items-center gap-2">
+          <input type="checkbox" name="paciente_telefone_obrigatorio" value="1"
+                 {% if cfg.paciente_telefone_obrigatorio %}checked{% endif %}>
+          Telefone obrigatório
+        </label>
+      </div>
+
+      <button class="btn btn-success mt-3" type="submit">
+        <i class="fas fa-save"></i> Salvar
+      </button>
+    </form>
+  </div>
+
+  <!-- Agendamentos -->
+  <div class="card shadow-sm border-0 p-4 mb-4">
+    <h5 class="mb-2">📅 Configurações de Agendamentos</h5>
+    <p class="text-muted mb-3">
+      Defina o horário de funcionamento para validar novos agendamentos.
+    </p>
+
+    <form method="POST">
+      <input type="hidden" name="acao" value="agendamentos">
+
+      <div class="form-grid">
+        <div>
+          <label>Horário de abertura</label>
+          <input type="time" name="agendamento_abertura" value="{{ cfg.agendamento_abertura or '08:00' }}">
+        </div>
+        <div>
+          <label>Horário de fechamento</label>
+          <input type="time" name="agendamento_fechamento" value="{{ cfg.agendamento_fechamento or '18:00' }}">
+        </div>
+      </div>
+
+      <label class="d-flex align-items-center gap-2 mt-2">
+        <input type="checkbox" name="agendamento_lembrete_whatsapp" value="1"
+               {% if cfg.agendamento_lembrete_whatsapp %}checked{% endif %}>
+        Enviar lembrete via WhatsApp
+      </label>
+
+      <button class="btn btn-success mt-3" type="submit">
+        <i class="fas fa-save"></i> Salvar
+      </button>
+    </form>
+  </div>
+
+  <!-- Backup -->
+  <div class="card shadow-sm border-0 p-4 mb-4">
+    <h5 class="mb-2">🛡️ Backup & Segurança</h5>
+    <p class="text-muted mb-3">
+      Exporte o banco de dados para backup.
+      {% if current_user.role_norm == 'administrador' %}
+        Você também pode apagar todos os dados do sistema.
+      {% endif %}
+    </p>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-secondary d-inline-flex align-items-center gap-2"
+         href="{{ url_for('exportar_banco') }}">
+        <i class="fas fa-database"></i> Exportar Banco de Dados
+      </a>
+
+      {% if current_user.role_norm == 'administrador' %}
+      <form method="POST"
+            action="{{ url_for('apagar_dados_sistema') }}"
+            style="display:inline-block"
+            onsubmit="return confirm('⚠️ ATENÇÃO! Isso apagará TODOS os dados do sistema. Essa ação NÃO pode ser desfeita.\n\nDeseja continuar?');">
+        <button class="btn btn-danger d-inline-flex align-items-center gap-2" type="submit">
+          🗑️ Apagar TODOS os dados do sistema
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+</main>
+{% endblock %}

@@ -1,0 +1,834 @@
+/* ===== Reset e corpo ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    outline: none !important;
+}
+
+html, body {
+    font-size: 14px;
+    height: 100%;
+    overflow-x: hidden; /* remove scroll horizontal */
+}
+
+/* ===== Tipografia unificada (todas as telas no mesmo tamanho) ===== */
+:root{
+    --font-base: 15px;
+    --font-sm: 13px;
+    --font-lg: 18px;
+    --radius: 14px;
+
+    --brand-1: #00897B;
+    --brand-2: #00695C;
+    --brand-dark: #004D40;
+    --accent: #FFD54F;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --border: #e6edf2;
+    --shadow: 0 8px 22px rgba(0,0,0,0.08);
+}
+
+html{ font-size: var(--font-base); }
+
+body {
+    font-size: 14px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f5f7fa;
+    border: none;
+}
+
+/* Tipos */
+h1, h2, h3, h4 { line-height: 1.2; }
+h2 { font-size: 18px; font-size: 1.45rem; }
+h3 { font-size: 16px; font-size: 1.15rem; }
+
+label, .form-label { font-size: 0.95rem; }
+input, textarea, select, button {
+    font-size: 13px; font-size: 0.95rem;
+}
+
+/* força inputs a ficarem iguais em qualquer tela */
+.form-control{
+    font-size: 0.95rem;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+    font-size: 14px;
+    width: 200px;
+    height: 100vh;                 /* ✅ fixa altura na tela */
+    padding: 12px;
+    background: linear-gradient(180deg, var(--brand-1), var(--brand-2));
+    color: #fff;
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    border-top-right-radius: 16px;
+    border-bottom-right-radius: 16px;
+    z-index: 100;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.18);
+    overflow: hidden;
+}
+
+/* Topo (logo + nome) */
+.sidebar .logo {
+    text-align: center;
+    padding: 14px 10px 12px;
+    margin: 0 0 10px 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0));
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    flex: 0 0 auto;
+}
+
+.sidebar .logo img {
+    max-width: 120px;
+    max-height: 70px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 8px;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.22));
+}
+
+.sidebar h2 {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0;
+    letter-spacing: 0.2px;
+    opacity: 0.98;
+}
+
+/* ✅ Lista rolável do menu */
+.sidebar ul.sidebar-menu {
+    list-style: none;
+    padding: 8px 6px 12px;
+    margin: 0;
+
+    flex: 1 1 auto;
+    min-height: 0;       /* ✅ essencial para rolagem com flex */
+    overflow-y: auto;    /* ✅ scroll aqui */
+}
+
+/* Item */
+.sidebar ul.sidebar-menu li {
+    margin: 6px 0;
+}
+
+/* Link do menu */
+.sidebar a.menu-link {
+    color: rgba(255,255,255,0.92);
+    text-decoration: none;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px;
+    border-radius: 12px;
+    transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    font-size: 13.5px;
+    user-select: none;
+}
+
+/* Hover */
+.sidebar a.menu-link:hover {
+    background: rgba(255, 255, 255, 0.14);
+    transform: translateX(2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+    color: #fff;
+}
+
+/* ===== Link ativo na sidebar ===== */
+.sidebar a.menu-link.active {
+    background: rgba(255, 255, 255, 0.20);
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16);
+}
+
+/* ✅ Rodapé fixo */
+.sidebar-footer{
+    flex: 0 0 auto;
+    padding: 10px 6px 6px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0));
+    display: grid;
+    gap: 8px;
+}
+
+/* ===== Logout com destaque ===== */
+.sidebar a.logout {
+    background: rgba(231, 76, 60, 0.20);
+    text-align: left;
+}
+.sidebar a.logout:hover {
+    background: rgba(231, 76, 60, 0.30);
+}
+
+/* Scrollbar discreta (sidebar menu) */
+.sidebar ul.sidebar-menu{
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.25) rgba(255,255,255,0.08);
+}
+.sidebar ul.sidebar-menu::-webkit-scrollbar{ width: 10px; }
+.sidebar ul.sidebar-menu::-webkit-scrollbar-track{ background: rgba(255,255,255,0.06); }
+.sidebar ul.sidebar-menu::-webkit-scrollbar-thumb{
+    background: rgba(255,255,255,0.18);
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.06);
+}
+
+/* ===== Conteúdo principal (FULL WIDTH alinhado com a sidebar) ===== */
+.content {
+    margin-left: 200px;              /* ✅ igual à largura real da sidebar */
+    width: calc(100% - 200px);       /* ✅ fecha certinho na direita */
+    padding: 24px 22px;
+    min-height: 100vh;
+    display: block;
+    box-sizing: border-box;
+    background: var(--bg);
+}
+
+/* ===== Topbar (busca global + usuário) ===== */
+.topbar{
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 1fr minmax(280px, 520px) 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    margin: 0 0 10px 0;
+    background: rgba(245, 247, 250, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+/* ✅ ATUALIZAÇÃO: área esquerda da topbar (logo + título) */
+.topbar-left{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0; /* evita quebrar layout */
+}
+
+/* ✅ ATUALIZAÇÃO: logo no topo */
+.topbar-logo{
+    height: 38px;
+    width: auto;
+    object-fit: contain;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.7);
+    border: 1px solid rgba(0,0,0,0.06);
+    padding: 4px;
+}
+
+#calendar .fc {
+  --fc-border-color: #e9ecef;
+  --fc-page-bg-color: transparent;
+}
+
+#calendar .fc-toolbar-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+#calendar .fc-timegrid-slot-label {
+  font-size: 0.85rem;
+}
+
+/* título do topo */
+.topbar-title{
+    font-weight: 700;
+    color: #0b3d36;
+    font-size: 1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-chip{
+    justify-self: end;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.08);
+    padding: 8px 10px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    color: #333;
+}
+
+.global-search{ position: relative; }
+.global-search input{
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,0,0,0.12);
+    background: #fff;
+}
+.global-search-results{
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.10);
+}
+.gs-item{
+    display: block;
+    padding: 10px 12px;
+    text-decoration: none;
+    color: #1f2a2e;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+.gs-item:last-child{ border-bottom: none; }
+.gs-item:hover{ background: rgba(0,137,123,0.08); }
+.gs-name{ font-weight: 700; }
+.gs-sub{ font-size: 0.85rem; opacity: 0.75; margin-top: 2px; }
+.gs-empty{ padding: 10px 12px; font-size: 0.9rem; opacity: 0.75; }
+
+/* ===== Header do prontuário (breadcrumb + ações rápidas) ===== */
+.patient-header{ margin: 8px 0 12px 0; }
+.breadcrumbs{ font-size: 0.88rem; opacity: 0.85; margin-bottom: 8px; }
+.breadcrumbs a{ color: #0b3d36; text-decoration: none; font-weight: 600; }
+.breadcrumbs a:hover{ text-decoration: underline; }
+.breadcrumbs .sep{ margin: 0 6px; }
+.breadcrumbs .current{ font-weight: 700; }
+
+.patient-hero{
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.07);
+    border-radius: var(--radius);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+}
+
+.patient-title h2{ margin: 0 0 6px 0; }
+.patient-sub{ display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.9rem; opacity: 0.85; }
+.quick-actions{ display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.quick-actions .btn{ font-size: 0.92rem; padding: 8px 12px; border-radius: 999px; }
+
+/* ===== Títulos ===== */
+.content h1, .content h2 {
+    margin-bottom: 12px;
+    color: #333;
+}
+
+/* ===== Botões gerais ===== */
+.btn {
+    display: inline-block;
+    padding: 10px 15px;
+    background: #009879;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+}
+
+.btn:hover {
+    background: #007f63;
+    transform: scale(1.05);
+}
+
+.btn.small {
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+/* Botão Excluir */
+.btn-excluir { background: #dc3545; }
+.btn-excluir:hover { background: #a71d2a; }
+
+/* Botão Voltar */
+.btn-voltar { background: #6c757d; }
+.btn-voltar:hover { background: #4e555b; }
+
+/* ===== Menu superior com botão novo paciente ===== */
+.top-menu {
+    padding: 10px 0;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.novo-paciente-btn {
+    padding: 10px 20px;
+    font-size: 14px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+/* ===== Lista de pacientes (versão cartões) ===== */
+.pacientes-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 30px 0;
+}
+
+.paciente-btn {
+    padding: 20px 15px;
+    background-color: #d8d8d8;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #000000;
+    transition: background-color 0.3s;
+}
+
+.paciente-btn:hover {
+    background-color: #444444;
+    color: #fff;
+}
+
+/* ===== Formulário novo paciente ===== */
+.novo-paciente-form {
+    width: 100%;
+    margin-top: 20px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-sizing: border-box;
+}
+
+.novo-paciente-form .form label {
+    display: block;
+    margin: 10px 0 5px;
+    font-weight: bold;
+}
+
+.novo-paciente-form .form input,
+.novo-paciente-form .form select {
+    width: 100%;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+    box-sizing: border-box;
+}
+
+/* ===== Tabelas gerais ===== */
+.table {
+    font-size: 13px;
+    width: 100%;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    margin-top: 10px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    table-layout: fixed;
+}
+
+.table thead tr th {
+    background: #009879;
+    color: white;
+    font-size: 16px;
+    height: 60px;
+}
+
+/* Cantos superiores */
+.table thead tr th:first-child { border-top-left-radius: 10px; }
+.table thead tr th:last-child { border-top-right-radius: 10px; }
+
+/* Cantos inferiores */
+.table tbody tr:last-child td:first-child { border-bottom-left-radius: 10px; }
+.table tbody tr:last-child td:last-child { border-bottom-right-radius: 10px; }
+
+.table th, .table td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    word-wrap: break-word;
+}
+
+/* ===== Conteúdo da aba do paciente ===== */
+.conteudo-paciente {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    width: 100%;
+    min-height: 70vh;
+    box-sizing: border-box;
+}
+
+/* ===== Tabela de informações pessoais do paciente ===== */
+.tabela-paciente {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: #fafafa;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.tabela-paciente th,
+.tabela-paciente td {
+    text-align: left;
+    padding: 12px 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.tabela-paciente th {
+    background-color: #009879;
+    color: white;
+    width: 200px;
+}
+
+/* ===== Formulário de evolução ===== */
+.formulario-paciente {
+    width: 100%;
+    margin-top: 10px;
+    background: white;
+    padding: 25px;
+    border-radius: 22px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.formulario-paciente label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #333;
+}
+
+.formulario-paciente input[type="text"],
+.formulario-paciente textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.formulario-paciente textarea {
+    min-height: 120px;
+    resize: vertical;
+    font-size: 15px;
+}
+
+/* ===== Cartões ===== */
+.evolucao-card, .exame-card, .documento-card,
+.card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.evolucao-card strong {
+    font-size: 16px;
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+/* ===== Layout principal ===== */
+.main-content {
+    padding: 20px;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+/* Títulos */
+.page-title {
+    font-size: 28px;
+    margin-bottom: 25px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Grid para formulários */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 20px;
+    margin-bottom: 15px;
+}
+.form-grid label {
+    font-size: 14px;
+    color: #555;
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* Inputs */
+.card input[type="text"],
+.card input[type="email"],
+.card input[type="time"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.card input:focus {
+    border-color: #00897B;
+    box-shadow: 0 0 5px rgba(0,137,123,0.4);
+    outline: none;
+}
+
+/* Botões */
+button {
+    font-size: 13px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 10px;
+    transition: all 0.2s ease;
+}
+.btn-primary { background: #00897B; color: #fff; }
+.btn-success { background: #4CAF50; color: #fff; }
+.btn-secondary { background: #607D8B; color: #fff; }
+.btn-warning { background: #FF9800; color: #fff; }
+button:hover {
+    transform: translateY(-2px);
+    opacity: 0.95;
+}
+
+/* Listas */
+.doc-list {
+    margin-top: 10px;
+    padding-left: 20px;
+}
+.doc-list li { margin-bottom: 6px; }
+
+/* =========================================================
+   ✅ AUTH (LOGIN) - ATUALIZADO (centralizado e menor)
+   ========================================================= */
+
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f8fb;
+}
+
+.login-box {
+    width: 100%;
+    max-width: 360px;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px 22px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e6edf2;
+    text-align: center;
+}
+
+/* Título e texto */
+.login-box h2{
+    margin: 0 0 6px 0;
+    color: #0a4a63;
+}
+.login-box .muted{
+    color: #6b7a86;
+    margin: 0 0 14px 0;
+}
+
+/* Form */
+.login-box .form{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: left;
+}
+.login-box label{
+    font-size: 13px;
+    color: #27424f;
+}
+.login-box input{
+    width: 100%;
+    padding: 12px 12px;
+    border-radius: 12px;
+    border: 1px solid #dbe5ec;
+    outline: none;
+    font-size: 14px;
+}
+.login-box input:focus{
+    border-color: #7fb3c8;
+}
+
+/* Botão */
+.login-box .btn-primary{
+    width: 100%;
+    margin-top: 6px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: none;
+    background: #0a7aa3;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+.login-box .btn-primary:hover{ filter: brightness(0.96); }
+
+/* ✅ se ainda existir login-hint no HTML, esconda */
+.login-hint{ display: none; }
+
+/* Flash messages (base) */
+.flash-area{ margin-bottom: 12px; }
+.flash{
+    padding: 10px 12px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    border: 1px solid #e2e8ee;
+    background: #ffffff;
+}
+.flash.danger{ border-color:#f5c2c7; background:#f8d7da; }
+.flash.success{ border-color:#badbcc; background:#d1e7dd; }
+.flash.warning{ border-color:#ffecb5; background:#fff3cd; }
+.flash.info{ border-color:#b6d4fe; background:#cfe2ff; }
+
+/* =========================================================
+   MENU DO PACIENTE - (FULL WIDTH ALINHADO)
+   ========================================================= */
+
+nav.menu-paciente,
+nav.tabs-paciente,
+nav.patient-tabs,
+.menu-paciente{
+    display: flex !important;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 25px 0;
+
+    background: linear-gradient(180deg, #00897B, #00695C);
+    border-radius: 18px !important;
+
+    padding: 8px !important;
+    gap: 8px !important;
+
+    box-shadow: 0 8px 20px rgba(0,0,0,0.10);
+    align-items: center;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scrollbar-width: none; /* Firefox */
+    -webkit-overflow-scrolling: touch;
+}
+nav.menu-paciente::-webkit-scrollbar,
+nav.tabs-paciente::-webkit-scrollbar,
+nav.patient-tabs::-webkit-scrollbar,
+.menu-paciente::-webkit-scrollbar{ display: none; }
+
+nav.menu-paciente a,
+nav.tabs-paciente a,
+nav.patient-tabs a,
+.menu-paciente a{
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 48px !important;
+    padding: 0 15px !important;
+
+    border-radius: 14px !important;
+
+    font-size: 14px !important;
+    font-weight: 700 !important;
+
+    color: #ffffff !important;
+    text-decoration: none !important;
+
+    background: rgba(255, 255, 255, 0.12) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+
+    transition: all 0.25s ease;
+    white-space: nowrap;
+    text-align: center;
+}
+
+nav.menu-paciente a:hover,
+nav.tabs-paciente a:hover,
+nav.patient-tabs a:hover,
+.menu-paciente a:hover{
+    background: rgba(255, 255, 255, 0.25) !important;
+    transform: translateY(-1px);
+}
+
+nav.menu-paciente a.active,
+nav.tabs-paciente a.active,
+nav.patient-tabs a.active,
+.menu-paciente a.active{
+    background: #004D40 !important;
+    color: #FFD54F !important;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.20) !important;
+    border: 1px solid rgba(255, 255, 255, 0.20) !important;
+}
+
+/* ===== Responsividade ===== */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 180px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 1000;
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .content {
+        margin-left: 0;
+        width: 100%;
+        padding: 16px 14px;
+    }
+
+    .menu-toggle {
+        position: fixed;
+        top: 15px;
+        left: 15px;
+        background: #009879;
+        color: white;
+        border: none;
+        padding: 10px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        z-index: 1100;
+    }
+
+    nav.menu-paciente a,
+    nav.tabs-paciente a,
+    nav.patient-tabs a,
+    .menu-paciente a{
+        height: 40px !important;
+        font-size: 12px !important;
+        flex: 0 0 auto !important;
+        min-width: 130px;
+        padding: 0 12px !important;
+    }
+
+    /* Login responsivo */
+    .login-box{ max-width: 360px; padding: 22px 18px; }
+
+    /* ✅ Topbar no mobile: garante que logo e título não quebrem */
+    .topbar-logo{ height: 34px; }
+}

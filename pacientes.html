@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <!-- Título -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Pacientes</h2>
+        <a href="{{ url_for('novo_paciente') }}" class="btn btn-primary">
+            + Novo Paciente
+        </a>
+    </div>
+
+
+
+    <!-- Tabela de Pacientes -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <table class="table table-hover align-middle">
+                <thead style="background-color: #009879; color: white; height: 60px; font-size: 16px;">
+                    <tr>
+                        <th style="width: 40%;">Nome</th>
+                        <th style="width: 20%;">Data Cadastro</th>
+                        <th style="width: 20%;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for paciente in pacientes %}
+                    <tr>
+                        <td style="white-space: normal; word-wrap: break-word;">
+                            {{ paciente.nome }}
+                        </td>
+                        <td>
+                            {{ paciente.data_cadastro.strftime("%d/%m/%Y %H:%M") }}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('paciente_detalhes', paciente_id=paciente.id) }}" class="btn btn-sm btn-info">Detalhes</a>
+
+                            <!-- Exclusão via POST -->
+                            <form action="{{ url_for('excluir_paciente', paciente_id=paciente.id) }}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Tem certeza que deseja excluir este paciente?');">
+                                    Excluir
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">Nenhum paciente cadastrado.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

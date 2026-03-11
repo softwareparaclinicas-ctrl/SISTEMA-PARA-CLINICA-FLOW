@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="main-content">
+  {% include "_patient_header.html" %}
+
+  {% include "_menu_paciente.html" %}
+
+  <div class="conteudo-paciente">
+    <h3>Avaliação completa</h3>
+
+    <div class="mb-3">
+      <a href="{{ url_for('paciente_avaliacao', paciente_id=avaliacao.paciente.id) }}" class="btn btn-outline-primary">⬅ Voltar</a>
+    </div>
+
+<div class="card p-4 shadow-lg">
+    <!-- Dados Vitais -->
+    <h4 class="mb-3 text-primary">⚕️ Dados Vitais</h4>
+    <ul class="list-unstyled">
+        <li><strong>Pressão Arterial (PA):</strong> {{ avaliacao.pa }}</li>
+        <li><strong>Frequência Cardíaca (FC):</strong> {{ avaliacao.fc }}</li>
+        <li><strong>SpO2:</strong> {{ avaliacao.spo2 }}</li>
+    </ul>
+    <hr>
+
+    <!-- Histórico Clínico -->
+    <h4 class="mb-3 text-primary">📝 Histórico Clínico</h4>
+    <p><strong>Apresentação:</strong><br>{{ avaliacao.apresentacao }}</p>
+    <p><strong>HDA:</strong><br>{{ avaliacao.hda }}</p>
+    <p><strong>HPP:</strong><br>{{ avaliacao.hpp }}</p>
+    <p><strong>CP:</strong><br>{{ avaliacao.cp }}</p>
+    <p><strong>Medicamentos e Exames:</strong><br>{{ avaliacao.medicamentos_exames }}</p>
+    <p><strong>Tratamentos Prévios:</strong><br>{{ avaliacao.tratamentos_previos }}</p>
+    <hr>
+
+    <!-- Avaliação Física -->
+    <h4 class="mb-3 text-primary">🏃 Avaliação Física</h4>
+    <p><strong>Postura:</strong><br>{{ avaliacao.postura }}</p>
+    <p><strong>Edema:</strong><br>{{ avaliacao.edema }}</p>
+    <p><strong>Marcha:</strong><br>{{ avaliacao.marcha }}</p>
+    <p><strong>Simetria:</strong><br>{{ avaliacao.simetria }}</p>
+    <p><strong>Palpação:</strong><br>{{ avaliacao.palpacao }}</p>
+    <p><strong>Tônus:</strong><br>{{ avaliacao.tonus }}</p>
+    <p><strong>Crepitação:</strong><br>{{ avaliacao.crepitacao }}</p>
+    <hr>
+
+    <!-- Força Muscular -->
+    <h4 class="mb-3 text-primary">💪 Força Muscular</h4>
+    <ul class="list-unstyled">
+        <li><strong>MMSS:</strong> {{ avaliacao.forca_mmss }}</li>
+        <li><strong>MMII:</strong> {{ avaliacao.forca_mmii }}</li>
+        <li><strong>Tronco:</strong> {{ avaliacao.forca_tronco }}</li>
+        <li><strong>Outros:</strong> {{ avaliacao.forca_outros }}</li>
+    </ul>
+    <hr>
+
+    <!-- Testes -->
+    <h4 class="mb-3 text-primary">🧪 Testes</h4>
+    <p><strong>Testes Especiais:</strong><br>{{ avaliacao.testes_especiais }}</p>
+    <p><strong>Resultados Testes:</strong><br>{{ avaliacao.resultados_testes }}</p>
+    <hr>
+
+    <!-- Diagnóstico e Plano -->
+    <h4 class="mb-3 text-primary">📌 Diagnóstico e Plano</h4>
+    <p><strong>Diagnóstico:</strong><br>{{ avaliacao.diagnostico }}</p>
+    <p><strong>Plano de Tratamento:</strong><br>{{ avaliacao.plano_tratamento }}</p>
+    <p><strong>Observações:</strong><br>{{ avaliacao.observacoes }}</p>
+</div>
+
+  </div>
+</div>
+{% endblock %}

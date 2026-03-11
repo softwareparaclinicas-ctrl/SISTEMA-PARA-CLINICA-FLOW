@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>✏️ Editar Usuário</h2>
+
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Nome</label>
+            <input type="text" name="nome" class="form-control" value="{{ usuario.nome }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" value="{{ usuario.email }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Nova senha (opcional)</label>
+            <input type="password" name="senha" class="form-control" placeholder="Deixe em branco para manter a senha atual">
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Permissão</label>
+            <select name="role" class="form-control" required>
+                <option value="administrador" {% if usuario.role=='administrador' %}selected{% endif %}>Administrador</option>
+                <option value="fisioterapeuta" {% if usuario.role=='fisioterapeuta' %}selected{% endif %}>Fisioterapeuta</option>
+                <option value="recepcionista" {% if usuario.role=='recepcionista' %}selected{% endif %}>Recepcionista</option>
+                <option value="instrutor_pilates">Instrutor(a) de Pilates</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="{{ url_for('usuarios') }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

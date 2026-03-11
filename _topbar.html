@@ -1,0 +1,18 @@
+{% if current_user.is_authenticated %}
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-title">{{ cfg.nome if cfg and cfg.nome else 'Clínica de Fisioterapia' }}</div>
+  </div>
+
+  <div class="topbar-center">
+    <div class="global-search" data-search-url="{{ url_for('api_pacientes_search') }}">
+      <input id="globalSearchInput" type="text" placeholder="Buscar paciente por nome, CPF ou telefone…" autocomplete="off">
+      <div id="globalSearchResults" class="global-search-results" hidden></div>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="user-chip">👤 {{ current_user.nome }}</div>
+  </div>
+</div>
+{% endif %}

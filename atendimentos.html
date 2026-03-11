@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Atendimentos{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <div>
+    <h2 class="m-0">🧾 Atendimentos</h2>
+    <div class="text-muted">Inicie um novo atendimento ou visualize o histórico por paciente.</div>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 p-3 mb-3">
+  <form method="POST" class="row g-2 align-items-end">
+    <div class="col-12 col-md-8">
+      <label class="form-label">Paciente</label>
+      <select class="form-select" name="paciente_id" required>
+        <option value="" selected disabled>Selecione...</option>
+        {% for p in pacientes %}
+          <option value="{{ p.id }}">{{ p.nome }}</option>
+        {% endfor %}
+      </select>
+      <div class="form-text">Ao iniciar, o atendimento fica como <b>em andamento</b> e você poderá registrar a evolução.</div>
+    </div>
+    <div class="col-12 col-md-4">
+      <button type="submit" class="btn btn-success w-100">➕ Iniciar atendimento</button>
+    </div>
+  </form>
+</div>
+
+<div class="card shadow-sm border-0 p-3">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <h5 class="m-0">📌 Pacientes com atendimentos</h5>
+    <span class="text-muted small">Clique em “Evoluções” para ver o histórico do paciente.</span>
+  </div>
+
+  {% if pacientes_atendimentos %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Paciente</th>
+            <th class="text-nowrap">Último atendimento</th>
+            <th class="text-nowrap">Total</th>
+            <th class="text-nowrap">Finalizados</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in pacientes_atendimentos %}
+            <tr>
+              <td class="fw-semibold">{{ row.paciente_nome }}</td>
+              <td>
+                {% if row.ultimo_inicio %}
+                  {{ row.ultimo_inicio.strftime('%d/%m/%Y %H:%M') if row.ultimo_inicio.strftime else row.ultimo_inicio }}
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+              <td>{{ row.qtd_total or 0 }}</td>
+              <td>{{ row.qtd_finalizados or 0 }}</td>
+              <td class="text-end">
+                <a class="btn btn-outline-primary btn-sm"
+                   href="{{ url_for('atendimentos_por_paciente', paciente_id=row.paciente_id) }}">
+                  👤 Evoluções
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-light border mb-0">
+      Nenhum atendimento encontrado ainda.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

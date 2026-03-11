@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+  <div class="login-box">
+    <h2>{{ cfg.nome if cfg and cfg.nome else 'Clínica de Fisioterapia' }}</h2>
+    <p class="muted">Acesse com seu e-mail e senha.</p>
+
+    <form method="POST" class="form">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" placeholder="ex: seuemail@clinica.com" required>
+
+      <label for="senha">Senha</label>
+      <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
+
+      <button type="submit" class="btn-primary">Entrar</button>
+    </form>
+
+    <div style="margin-top:12px; text-align:center;">
+      <a href="{{ url_for('trocar_senha') }}">Esqueci minha senha</a>
+    </div>
+  </div>
+{% endblock %}

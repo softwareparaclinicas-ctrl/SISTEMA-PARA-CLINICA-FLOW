@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Minha Conta{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <h2>⚙️ Minha Conta</h2>
+  <p style="margin-top:6px; color:#666;">
+    Aqui você pode alterar seus dados pessoais, trocar sua senha e enviar seu carimbo/assinatura para assinar documentos.
+    <br>
+    <b>Obs.:</b> alterações gerais do sistema (cadastros, permissões, modelos, financeiro, relatórios e configurações da clínica)
+    são feitas apenas pelo <b>Administrador</b>.
+  </p>
+
+  <div style="display:flex; gap:12px; flex-wrap:wrap; margin:12px 0 18px;">
+    <a class="btn" href="{{ url_for('trocar_senha') }}" style="text-decoration:none; padding:10px 14px; border-radius:10px; background:#0b7285; color:#fff;">
+      🔒 Trocar senha
+    </a>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data">
+    <label>Nome:</label>
+    <input type="text" name="nome" value="{{ current_user.nome }}" required>
+
+    <label>Telefone:</label>
+    <input type="text" name="telefone" value="{{ current_user.telefone if current_user.telefone is defined else '' }}" placeholder="(DDD) 9xxxx-xxxx">
+
+    <hr style="margin:16px 0; opacity:.25;">
+
+    <label>Carimbo / assinatura (individual):</label>
+    <input type="file" name="carimbo" accept=".png,.jpg,.jpeg,.webp">
+
+    {% if current_user.assinatura_path %}
+      <div style="margin-top:10px;">
+        <small style="color:#666;">Carimbo atual:</small><br>
+        <img src="/{{ current_user.assinatura_path }}" alt="Carimbo" style="max-width:260px; max-height:120px; background:#fff; border:1px solid #ddd; border-radius:10px; padding:8px;">
+      </div>
+    {% else %}
+      <small style="color:#666;">Nenhum carimbo enviado ainda.</small>
+    {% endif %}
+
+    <button type="submit" style="margin-top:16px;">Salvar</button>
+  </form>
+</div>
+{% endblock %}

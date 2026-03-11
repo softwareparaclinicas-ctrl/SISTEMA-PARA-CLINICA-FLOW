@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Documentos{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1>📄 Documentos</h1>
+  <p class="muted">Centralizador para tudo que vira “papel” do paciente: modelos, geração, histórico e anexos (exames/receitas/encaminhamentos).</p>
+
+  <div class="panel">
+    <h2>Gerar documento por paciente</h2>
+    <form method="POST" action="{{ url_for('documentos_gerar') }}" class="form-grid">
+      <div>
+        <label>Paciente</label>
+        <select name="paciente_id" required>
+          <option value="">Selecione…</option>
+          {% for p in pacientes %}
+            <option value="{{ p.id }}">{{ p.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Tipo</label>
+        <select name="tipo" required>
+          {% for m in modelos %}
+            <option value="{{ m.tipo }}">{{ m.titulo }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>CID (opcional)</label>
+        <input name="cid" placeholder="Ex.: M75.1">
+      </div>
+      <div class="full" style="display:flex; gap:10px; align-items:center;">
+        <button class="btn" type="submit">🧾 Gerar e salvar</button>
+        <span class="muted">Depois você consegue exportar em PDF e ver o histórico do paciente.</span>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel" style="margin-top: 16px;">
+    <h2>Ir para histórico de um paciente</h2>
+    <form method="GET" action="#" onsubmit="window.location=this.paciente.value; return false;" class="form-grid">
+      <div class="full">
+        <label>Paciente</label>
+        <select name="paciente" required>
+          <option value="">Selecione…</option>
+          {% for p in pacientes %}
+            <option value="{{ url_for('documentos_paciente', paciente_id=p.id) }}">{{ p.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="full">
+        <button class="btn" type="submit">📚 Abrir histórico</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="grid-2" style="margin-top: 16px;">
+    <div class="panel">
+      <h2>Documentos recentes</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Tipo</th>
+              <th>Paciente</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in docs_recentes %}
+              <tr>
+                <td>{{ d.criado_em.strftime('%d/%m/%Y %H:%M') if d.criado_em else '' }}</td>
+                <td>{{ d.titulo or d.tipo }}</td>
+                <td><a href="{{ url_for('documentos_paciente', paciente_id=d.paciente_id) }}">#{{ d.paciente_id }}</a></td>
+                <td style="text-align:right;"><a class="btn-link" href="{{ url_for('documentos_download', doc_id=d.id) }}">PDF</a></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="muted">Nenhum documento gerado ainda.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Anexos recentes</h2>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Paciente</th>
+              <th>Arquivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in anexos_recentes %}
+              <tr>
+                <td>{{ a.criado_em.strftime('%d/%m/%Y %H:%M') if a.criado_em else '' }}</td>
+                <td><a href="{{ url_for('documentos_paciente', paciente_id=a.paciente_id) }}">#{{ a.paciente_id }}</a></td>
+                <td><a href="/{{ a.caminho }}" target="_blank">{{ a.nome_original }}</a></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3" class="muted">Nenhum anexo enviado ainda.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

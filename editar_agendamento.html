@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Editar Agendamento{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h2 class="m-0">✏️ Editar agendamento</h2>
+  <a href="{{ url_for('agendamentos', data=agendamento.data_consulta.date().isoformat()) }}" class="btn btn-outline-secondary">⬅ Voltar</a>
+</div>
+
+<div class="card p-4 shadow-sm border-0">
+  <form method="POST" class="row g-3">
+    <div class="col-12 col-md-6">
+      <label class="form-label">Paciente</label>
+      <select name="paciente_id" class="form-select" required>
+        {% for p in pacientes %}
+          <option value="{{ p.id }}" {% if p.id == agendamento.paciente_id %}selected{% endif %}>{{ p.nome }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 col-md-6">
+      <label class="form-label">Profissional</label>
+      <select name="profissional_id" class="form-select" {% if current_user.role_norm in ['fisioterapeuta','fisio'] %}disabled{% endif %}>
+        <option value="">(usar profissional do paciente)</option>
+        {% for f in fisios %}
+          <option value="{{ f.id }}" {% if agendamento.profissional_id == f.id %}selected{% endif %}>{{ f.nome }}</option>
+        {% endfor %}
+      </select>
+      {% if current_user.role_norm in ['fisioterapeuta','fisio'] %}
+        <div class="form-text">Você agenda apenas na sua agenda.</div>
+      {% endif %}
+    </div>
+
+    <div class="col-12 col-md-4">
+      <label class="form-label">Data e hora</label>
+      <input type="datetime-local" name="data_consulta" class="form-control"
+             value="{{ agendamento.data_consulta.strftime('%Y-%m-%dT%H:%M') }}" required>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Descrição (opcional)</label>
+      <textarea name="descricao" class="form-control" rows="3">{{ agendamento.descricao or '' }}</textarea>
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button type="submit" class="btn btn-success">Salvar alterações</button>
+      <a href="{{ url_for('agendamentos', data=agendamento.data_consulta.date().isoformat()) }}" class="btn btn-outline-secondary">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

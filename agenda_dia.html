@@ -1,0 +1,34 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Agenda do Dia</title>
+</head>
+<body>
+<h2>Agenda do Dia</h2>
+
+{% for hora, lista in slots.items() %}
+    <h3>{{ hora.strftime('%H:%M') }}</h3>
+    {% for ag in lista %}
+        {% set cor = "red" %}
+        {% if ag.atendimento %}
+            {% if ag.atendimento.status == "finalizado" %}
+                {% set cor = "green" %}
+            {% elif ag.atendimento.status == "em_andamento" %}
+                {% set cor = "yellow" %}
+            {% endif %}
+        {% elif now > ag.data_consulta %}
+            {% set cor = "red" %}
+        {% endif %}
+
+        <div style="background-color: {{ cor }}; padding: 5px; margin: 3px;">
+            {{ ag.paciente.nome }} - {{ ag.profissional.nome }}
+            {% if not ag.atendimento %}
+                <a href="/agendamentos/{{ ag.id }}/iniciar">Iniciar</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endfor %}
+
+</body>
+</html>

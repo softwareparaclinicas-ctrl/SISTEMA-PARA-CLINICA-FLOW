@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Evolução - {{ paciente.nome }}{% endblock %}
+
+{% block content %}
+<div class="main-content">
+  {% include "_patient_header.html" %}
+
+  <!-- Inclui o menu horizontal -->
+  {% include "_menu_paciente.html" %}
+
+  <!-- Formulário de Nova Evolução -->
+  <div class="card mb-4">
+    <div class="card-header">➕ Nova Evolução</div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('paciente_evolucao', paciente_id=paciente.id) }}">
+        <div class="mb-3">
+          <label for="data" class="form-label fw-bold">Data (DD/MM/AAAA)</label>
+          <input type="text" id="data" name="data" class="form-control" placeholder="dd/mm/aaaa" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="descricao" class="form-label fw-bold">Descrição</label>
+          <textarea id="descricao" name="descricao" class="form-control" rows="4" required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Salvar Evolução</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lista de Evoluções Registradas -->
+  <div class="card">
+    <div class="card-header">📄 Evoluções Registradas</div>
+    <div class="card-body">
+      {% if evolucoes %}
+        {% for ev in evolucoes %}
+          <div class="card mb-2">
+            <div class="card-body">
+              <strong>{{ ev.data.strftime('%d/%m/%Y') }}</strong><br>
+              <p>{{ ev.descricao }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>Nenhuma evolução registrada.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

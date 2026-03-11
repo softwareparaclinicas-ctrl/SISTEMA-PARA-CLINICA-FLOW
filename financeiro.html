@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Financeiro{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1>💰 Financeiro</h1>
+
+  <div class="cards" style="margin: 12px 0 18px;">
+    <div class="card">
+      <h3>Entradas (hoje)</h3>
+      <p class="big">R$ {{ '%.2f'|format(entradas or 0) }}</p>
+    </div>
+    <div class="card">
+      <h3>Saídas (hoje)</h3>
+      <p class="big">R$ {{ '%.2f'|format(saidas or 0) }}</p>
+    </div>
+    <div class="card">
+      <h3>Saldo (hoje)</h3>
+      <p class="big">R$ {{ '%.2f'|format(saldo or 0) }}</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Caixa do dia</h2>
+    <p class="muted">Registre entradas/saídas rápidas (pix, cartão, dinheiro, transferência) e vincule ao paciente quando fizer sentido.</p>
+
+    <form method="POST" action="{{ url_for('financeiro_lancamento') }}" class="form-grid">
+      <div>
+        <label>Tipo</label>
+        <select name="tipo" required>
+          <option value="entrada">Entrada</option>
+          <option value="saida">Saída</option>
+        </select>
+      </div>
+      <div>
+        <label>Forma de pagamento</label>
+        <select name="forma_pagamento">
+          <option value="">(opcional)</option>
+          <option value="pix">Pix</option>
+          <option value="cartao">Cartão</option>
+          <option value="dinheiro">Dinheiro</option>
+          <option value="transferencia">Transferência</option>
+        </select>
+      </div>
+      <div>
+        <label>Paciente (opcional)</label>
+        <select name="paciente_id">
+          <option value="">(sem vínculo)</option>
+          {% for p in pacientes %}
+            <option value="{{ p.id }}">{{ p.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Valor (R$)</label>
+        <input name="valor" placeholder="Ex.: 80,00" required>
+      </div>
+      <div class="full">
+        <label>Descrição</label>
+        <input name="descricao" placeholder="Ex.: Sessão avulsa / Materiais / Repasse..." required>
+      </div>
+      <div class="full" style="display:flex; gap:10px; align-items:center;">
+        <button class="btn" type="submit">💾 Salvar lançamento</button>
+        <span class="muted">Os lançamentos ficam disponíveis em Relatórios (MVP).</span>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel" style="margin-top: 16px;">
+    <h2>Lançamentos de hoje</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Tipo</th>
+            <th>Descrição</th>
+            <th>Forma</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in lancamentos %}
+          <tr>
+            <td>{{ l.criado_em.strftime('%d/%m/%Y %H:%M') if l.criado_em else '' }}</td>
+            <td>{{ 'Entrada' if l.tipo == 'entrada' else 'Saída' }}</td>
+            <td>{{ l.descricao }}</td>
+            <td>{{ l.forma_pagamento or '-' }}</td>
+            <td>R$ {{ '%.2f'|format(l.valor or 0) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="muted">Nenhum lançamento hoje.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  
+  <div class="panel" style="margin-top: 16px;">
+    <h2>Caixa geral (histórico)</h2>
+    <p class="muted">
+      Consulte o histórico financeiro por período e filtros. Use este painel para conferência, fechamento e auditoria.
+    </p>
+
+    <form method="GET" action="{{ url_for('financeiro') }}" class="form-grid">
+      <div>
+        <label>Data inicial</label>
+        <input type="date" name="cg_data_ini" value="{{ cg_data_ini.isoformat() }}">
+      </div>
+      <div>
+        <label>Data final</label>
+        <input type="date" name="cg_data_fim" value="{{ cg_data_fim.isoformat() }}">
+      </div>
+      <div>
+        <label>Tipo</label>
+        <select name="cg_tipo">
+          <option value="" {% if not cg_tipo %}selected{% endif %}>Ambos</option>
+          <option value="entrada" {% if cg_tipo == 'entrada' %}selected{% endif %}>Entradas</option>
+          <option value="saida" {% if cg_tipo == 'saida' %}selected{% endif %}>Saídas</option>
+        </select>
+      </div>
+      <div>
+        <label>Forma</label>
+        <select name="cg_forma">
+          <option value="" {% if not cg_forma %}selected{% endif %}>Todas</option>
+          <option value="pix" {% if cg_forma == 'pix' %}selected{% endif %}>Pix</option>
+          <option value="cartao" {% if cg_forma == 'cartao' %}selected{% endif %}>Cartão</option>
+          <option value="dinheiro" {% if cg_forma == 'dinheiro' %}selected{% endif %}>Dinheiro</option>
+          <option value="transferencia" {% if cg_forma == 'transferencia' %}selected{% endif %}>Transferência</option>
+        </select>
+      </div>
+      <div>
+        <label>Paciente (opcional)</label>
+        <select name="cg_paciente_id">
+          <option value="" {% if not cg_paciente_id %}selected{% endif %}>Todos</option>
+          {% for p in pacientes %}
+            <option value="{{ p.id }}" {% if cg_paciente_id|string == p.id|string %}selected{% endif %}>{{ p.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Busca na descrição (opcional)</label>
+        <input name="cg_busca" value="{{ cg_busca or '' }}" placeholder="Ex.: sessão, material, repasse...">
+      </div>
+      <div class="full" style="display:flex; gap:10px; align-items:center;">
+        <button class="btn" type="submit">🔎 Buscar</button>
+        <span class="muted">
+          Totais do período: <b>Entradas</b> R$ {{ '%.2f'|format(caixa_entradas or 0) }} •
+          <b>Saídas</b> R$ {{ '%.2f'|format(caixa_saidas or 0) }} •
+          <b>Saldo</b> R$ {{ '%.2f'|format(caixa_saldo or 0) }}
+        </span>
+      </div>
+    </form>
+
+    <div class="table-wrap" style="margin-top: 10px;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Tipo</th>
+            <th>Descrição</th>
+            <th>Paciente</th>
+            <th>Forma</th>
+            <th>Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in caixa_lancamentos %}
+          <tr>
+            <td>{{ l.criado_em.strftime('%d/%m/%Y %H:%M') if l.criado_em else '' }}</td>
+            <td>{{ 'Entrada' if l.tipo == 'entrada' else 'Saída' }}</td>
+            <td>{{ l.descricao }}</td>
+            <td>{{ l.paciente.nome if l.paciente else '-' }}</td>
+            <td>{{ l.forma_pagamento or '-' }}</td>
+            <td>R$ {{ '%.2f'|format(l.valor or 0) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="muted">Nenhum lançamento encontrado para o período/filtros selecionados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="muted" style="margin-top:8px; font-size: 12px;">
+        Mostrando até 500 lançamentos mais recentes do período.
+      </div>
+    </div>
+  </div>
+
+
+</div>
+</div>
+{% endblock %}
